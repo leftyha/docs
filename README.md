@@ -5,3 +5,4 @@ Documentos HTML públicos, servidos con GitHub Pages.
 Cada documento vive en su propia carpeta con un `index.html`. Para agregar uno nuevo, crea la carpeta y añade su enlace en el `index.html` de la raíz.
 
 - [Accidentes Personales Iberoamericana](accidentes-personales-iberoamericana/)
+- [Responsabilidades AP Iberoamericana](accidentes-personales-responsabilidades/)

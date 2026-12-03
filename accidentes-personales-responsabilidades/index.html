@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsabilidades AP Iberoamericana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: una columna (máx. 940px). Tres roles con color propio (Producto, Backend, Frontend) que se repite en etiquetas, bordes y matriz. */
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --ink:#16242b; --muted:#5a6a70; --line:#d9dfdc; --accent:#0d6b63;
+  --prod:#8a4b08; --prod-soft:#fbefd9; --back:#0d5f8a; --back-soft:#e0eef6; --front:#6a3d8f; --front-soft:#efe6f6;
+  --block:#a23a2a; --block-soft:#f8e5e1;
+  --display:"IBM Plex Serif",Georgia,serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10181b; --surface:#182226; --ink:#e6ecea; --muted:#9aaaa9; --line:#2c3a3e; --accent:#5cc4b6;
+    --prod:#e8b565; --prod-soft:#33270f; --back:#74bfe6; --back-soft:#11293a; --front:#c6a2e6; --front-soft:#2a1d38;
+    --block:#f09a8a; --block-soft:#3a1d18;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10181b; --surface:#182226; --ink:#e6ecea; --muted:#9aaaa9; --line:#2c3a3e; --accent:#5cc4b6;
+  --prod:#e8b565; --prod-soft:#33270f; --back:#74bfe6; --back-soft:#11293a; --front:#c6a2e6; --front-soft:#2a1d38;
+  --block:#f09a8a; --block-soft:#3a1d18;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+main{max-width:940px;margin:0 auto;padding:40px 20px 80px;display:flex;flex-direction:column;gap:44px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:600;font-size:33px;line-height:1.15;margin:8px 0 12px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:23px;margin:0 0 4px;text-wrap:balance}
+h3{font-size:15px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{font-size:17.5px;color:var(--muted)}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+nav a{color:var(--accent);text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:4px 10px;border-radius:999px}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);outline:none}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.role{background:var(--surface);border:1px solid var(--line);border-top:4px solid;border-radius:6px;padding:16px 18px}
+.role.p{border-top-color:var(--prod)} .role.b{border-top-color:var(--back)} .role.f{border-top-color:var(--front)}
+.role h3{font-size:17px}
+.role ul{margin:0;padding-left:18px;font-size:14.5px}
+.role li{margin-bottom:4px}
+.role .no{margin-top:10px;font-size:13.5px;color:var(--muted)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.tp{background:var(--prod-soft);color:var(--prod)} .tb{background:var(--back-soft);color:var(--back)} .tf{background:var(--front-soft);color:var(--front)}
+.tx{background:var(--block-soft);color:var(--block)} .tn{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--bg)}
+td.id{font-family:var(--mono);font-size:13px;white-space:nowrap}
+td small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+code{font-family:var(--mono);font-size:.88em;background:var(--bg);border:1px solid var(--line);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:var(--mono);font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;overflow-x:auto;margin:0;line-height:1.5}
+.rule{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:14px 18px}
+.rule p{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.card ul{margin:0;padding-left:18px;font-size:14.5px}
+.card li{margin-bottom:4px}
+h2 .tag{vertical-align:middle;margin-left:6px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:520px){h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="eyebrow">Iberoamericana de Seguros · Accidentes Personales · Reparto de trabajo</div>
+  <h1>Quién hace qué: Producto, Backend y Frontend</h1>
+  <p class="lede">Reparto de responsabilidades para implementar Accidentes Personales en neo-insurtech-v3, a partir del reglamento actuarial y de la propuesta por fases. Cada decisión y cada tarea tiene un identificador para poder referirse a ella.</p>
+  <nav aria-label="Secciones">
+    <a href="#roles">Fronteras</a><a href="#producto">Decisiones de Producto</a><a href="#backend">Backend</a><a href="#frontend">Frontend</a><a href="#contrato">Contrato back–front</a><a href="#matriz">Matriz por fase</a><a href="#orden">Orden de arranque</a>
+  </nav>
+</header>
+
+<section id="roles">
+  <h2>Fronteras entre los tres roles</h2>
+  <div class="rule"><p><strong>Regla base:</strong> Producto decide qué se vende y bajo qué condiciones. Backend es la única fuente de verdad del precio y de las reglas. Frontend captura datos y muestra resultados, y nunca calcula una prima ni decide una clase de riesgo.</p></div>
+  <div class="roles">
+    <div class="role p">
+      <h3><span class="tag tp">P</span> Producto</h3>
+      <ul>
+        <li>Resuelve los vacíos del reglamento con Iberoamericana</li>
+        <li>Define límites, edades, canales y alcance</li>
+        <li>Entrega catálogos y plantillas definitivas</li>
+        <li>Valida la tarifa cargada contra casos de prueba</li>
+        <li>Aprueba cada fase antes de salir</li>
+      </ul>
+      <p class="no">No define cómo se modela ni dónde vive cada regla.</p>
+    </div>
+    <div class="role b">
+      <h3><span class="tag tb">B</span> Backend</h3>
+      <ul>
+        <li>Modelos, migraciones y catálogos</li>
+        <li>Motor de precios y resolución de clase de riesgo</li>
+        <li>Validaciones de negocio en cotización y emisión</li>
+        <li>Generación de documentos y numeración</li>
+        <li>Cálculo de indemnizaciones</li>
+        <li>Tests unitarios de todo lo anterior</li>
+      </ul>
+      <p class="no">No asume valores de negocio sin una decisión de Producto.</p>
+    </div>
+    <div class="role f">
+      <h3><span class="tag tf">F</span> Frontend</h3>
+      <ul>
+        <li>Formularios de cotización, emisión y siniestro</li>
+        <li>Desglose de prima y estados de error</li>
+        <li>Pantallas de administración de catálogos</li>
+        <li>Validación de forma (requeridos, formatos)</li>
+        <li>Tests puros de la lógica de presentación</li>
+      </ul>
+      <p class="no">No replica tasas, descuentos ni la tabla de ocupaciones.</p>
+    </div>
+  </div>
+</section>
+
+<section id="producto">
+  <h2>Decisiones de Producto <span class="tag tp">P</span></h2>
+  <p class="sub">Lo que hay que definir, qué trabajo bloquea y qué se puede hacer mientras tanto. La columna «Recomendación» es la propuesta técnica, pendiente de aprobación.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>ID</th><th>Decisión</th><th>Bloquea</th><th>Recomendación</th></tr></thead>
+      <tbody>
+        <tr><td class="id">D1</td><td><strong>Base de cálculo de Incapacidad Temporal</strong><small>La tasa es por US$ 1.000 pero la cobertura paga un monto diario.</small></td><td><span class="tag tx">B2</span> solo para esa cobertura</td><td>Lanzar con muerte, invalidez y gastos médicos, y sumar incapacidad cuando la aseguradora responda.</td></tr>
+        <tr><td class="id">D2</td><td><strong>Catálogo completo ocupación → clase de riesgo</strong><small>Incluye clases III y IV, y la clase de Chofer, Abogados de entidades y Ocupación no identificada.</small></td><td><span class="tag tx">B4</span> <span class="tag tx">B6</span> <span class="tag tx">F3</span></td><td>Pedir a Iberoamericana la tabla de su core (códigos de ocupación y de clase).</td></tr>
+        <tr><td class="id">D3</td><td><strong>Qué pasa con una ocupación sin clase asignada</strong></td><td><span class="tag tx">B7</span> <span class="tag tx">F5</span></td><td>No vender en automático y derivar a suscripción. Nunca asumir clase I.</td></tr>
+        <tr><td class="id">D4</td><td><strong>Sumas aseguradas y edades</strong><small>Mínimo y máximo por cobertura, relación entre coberturas, edad de ingreso y de permanencia.</small></td><td><span class="tag tx">B1</span></td><td>Sin respuesta, la plataforma usa 18 a 65 años. Los rangos de suma no tienen valor por defecto.</td></tr>
+        <tr><td class="id">D5</td><td><strong>Frecuencias de pago</strong><small>El reglamento admite de 1 a 12 cuotas.</small></td><td>Nada si se aceptan las actuales</td><td>Salir con anual, semestral, trimestral y mensual, que ya existen.</td></tr>
+        <tr><td class="id">D6</td><td><strong>Colectivos</strong><small>Si se venden por la plataforma, sobre qué base va el descuento, el tramo de 2.501 asegurados y si hay certificado por asegurado.</small></td><td><span class="tag tx">B10</span> a <span class="tag tx">B13</span>, <span class="tag tx">F8</span></td><td>Dejar colectivos fuera del primer lanzamiento.</td></tr>
+        <tr><td class="id">D7</td><td><strong>Comisión por modalidad</strong><small>12,5% individual y 10% colectivo.</small></td><td><span class="tag tx">B12</span> <span class="tag tx">F9</span></td><td>Individual se configura hoy con el campo existente. La diferenciada va con D6.</td></tr>
+        <tr><td class="id">D8</td><td><strong>Recargos por cobertura y deporte</strong><small>El core de la aseguradora los tiene; el reglamento no los menciona.</small></td><td><span class="tag tx">B8</span> en parte</td><td>Confirmar si se usan. Si no, no se modelan.</td></tr>
+        <tr><td class="id">D9</td><td><strong>Destino de la emisión</strong><small>Solo en la plataforma, o además hacia el core de Iberoamericana (producto 50020).</small></td><td>Una integración nueva, fuera de estas fases</td><td>Confirmar antes de estimar la fase 2.</td></tr>
+        <tr><td class="id">D10</td><td><strong>Canales de venta</strong><small>Onboarding público, emisión interna, canal móvil.</small></td><td><span class="tag tx">F2</span> <span class="tag tx">F3</span></td><td>Empezar por emisión interna y onboarding público.</td></tr>
+        <tr><td class="id">D11</td><td><strong>Plantillas y anexos definitivos</strong><small>Cuadro Recibo Póliza, condiciones, anexos de moneda extranjera y de fraccionamiento, rango de numeración.</small></td><td><span class="tag tx">B14</span> a <span class="tag tx">B16</span>, <span class="tag tx">F11</span></td><td>Tomar los del Drive de insumos como versión de trabajo.</td></tr>
+        <tr><td class="id">D12</td><td><strong>Alcance de siniestros</strong><small>Si la escala de indemnizaciones se automatiza y quién evalúa las lesiones fuera de escala.</small></td><td>Toda la fase 5</td><td>Posterior al lanzamiento.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Además de decidir, Producto entrega</h3>
+    <ul>
+      <li>Casos de prueba de tarifa firmados por la aseguradora: al menos uno por clase de riesgo, con prima esperada.</li>
+      <li>Textos visibles para el cliente: nombres de coberturas, ayudas y mensaje cuando la ocupación requiere suscripción.</li>
+      <li>Aprobación de la tarifa cargada en el simulador antes de habilitar la venta.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="backend">
+  <h2>Backend <span class="tag tb">B</span></h2>
+  <p class="sub">Rutas relativas a <code>apps/backend/src/modules</code>.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>ID</th><th>Fase</th><th>Tarea</th><th>Depende de</th></tr></thead>
+      <tbody>
+        <tr><td class="id">B1</td><td>1</td><td><strong>Cargar producto, plan, coberturas y rangos</strong><small>Configuración, sin código: producto <code>accidentes_personales</code>, 4 coberturas y un rango por cobertura en <code>plan_coverage_ranges</code>.</small></td><td><span class="tag tp">D4</span></td></tr>
+        <tr><td class="id">B2</td><td>1</td><td><strong>Variable <code>risk_class</code> y 4 reglas de cobertura</strong><small>Fórmula <code>sum_assured / 1000 * table(risk_class)</code>, cargadas con la importación masiva de <code>pricing</code>.</small></td><td><span class="tag tp">D1</span> para incapacidad</td></tr>
+        <tr><td class="id">B3</td><td>1</td><td><strong>Test unitario de la tarifa AP</strong><small>Las 4 clases por las 4 coberturas contra los casos que entregue Producto.</small></td><td>Casos de prueba</td></tr>
+        <tr><td class="id">B4</td><td>2</td><td><strong>Catálogo ocupación → clase de riesgo</strong><small>Tabla nueva por aseguradora, con migración. Vertical aislada, sin tocar <code>Plan</code>.</small></td><td><span class="tag tp">D2</span></td></tr>
+        <tr><td class="id">B5</td><td>2</td><td><strong>Endpoints del catálogo</strong><small>Lectura para los formularios y administración (alta, edición, carga masiva).</small></td><td>B4</td></tr>
+        <tr><td class="id">B6</td><td>2</td><td><strong>Inyectar <code>risk_class</code> en el servidor</strong><small>En cotización y emisión, a partir de <code>occupation_code</code>. Se descarta cualquier <code>risk_class</code> que venga en la petición.</small></td><td>B4</td></tr>
+        <tr><td class="id">B7</td><td>2</td><td><strong>Ocupación sin clase</strong><small>Error tipado en cotización y derivación a <code>subscription</code>.</small></td><td><span class="tag tp">D3</span></td></tr>
+        <tr><td class="id">B8</td><td>2</td><td><strong>Persistir el riesgo AP</strong><small>Ocupación, clase y sumas por cobertura en <code>PersonalAccidentRiskData</code>; columna nueva para la suma de incapacidad temporal.</small></td><td><span class="tag tp">D8</span> para recargos</td></tr>
+        <tr><td class="id">B9</td><td>2</td><td><strong>Tests de la fase</strong><small>Resolución de clase, ocupación desconocida, intento de manipular la clase desde el cliente.</small></td><td>B6, B7</td></tr>
+        <tr><td class="id">B10</td><td>3</td><td><strong>Etapa posterior al subtotal en <code>calculate_price</code></strong><small>Reglas de plan que reciben <code>subtotal</code>. Hoy un porcentaje se aplica sobre la prima base, que es 0 en planes con rangos.</small></td><td><span class="tag tp">D6</span></td></tr>
+        <tr><td class="id">B11</td><td>3</td><td><strong>Regla de descuento por número de asegurados</strong><small>Variable <code>insured_count</code> y tabla de tramos.</small></td><td>B10</td></tr>
+        <tr><td class="id">B12</td><td>3</td><td><strong>Comisión por modalidad</strong><small>Hoy <code>Product.intermediary_commission</code> es un único valor.</small></td><td><span class="tag tp">D7</span></td></tr>
+        <tr><td class="id">B13</td><td>3</td><td><strong>Emisión colectiva</strong><small>Póliza madre y certificados por asegurado, si entra en el alcance.</small></td><td><span class="tag tp">D6</span></td></tr>
+        <tr><td class="id">B14</td><td>4</td><td><strong>Campos derivados para documentos</strong><small>Clase de riesgo, suma y prima por cobertura, indemnización diaria, en <code>documents/generation</code>.</small></td><td>B8</td></tr>
+        <tr><td class="id">B15</td><td>4</td><td><strong>Plantillas y anexos del producto</strong></td><td><span class="tag tp">D11</span></td></tr>
+        <tr><td class="id">B16</td><td>4</td><td><strong>Numeración de pólizas</strong></td><td><span class="tag tp">D11</span></td></tr>
+        <tr><td class="id">B17</td><td>5</td><td><strong>Catálogo de la escala de indemnizaciones</strong></td><td><span class="tag tp">D12</span></td></tr>
+        <tr><td class="id">B18</td><td>5</td><td><strong>Cálculo de la indemnización por invalidez</strong><small>Suma con tope de 100%, falanges a la mitad o a un tercio, reducción de la suma asegurada tras cada pago.</small></td><td>B17</td></tr>
+        <tr><td class="id">B19</td><td>5</td><td><strong>Validaciones de plazo y topes</strong><small>1 año para muerte e invalidez, 30 días para inicio de incapacidad y gastos, 365 y 180 días de pago diario, gastos médicos por año-póliza.</small></td><td><span class="tag tp">D12</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="frontend">
+  <h2>Frontend <span class="tag tf">F</span></h2>
+  <p class="sub">Rutas relativas a <code>apps/frontend/src</code>.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>ID</th><th>Fase</th><th>Tarea</th><th>Depende de</th></tr></thead>
+      <tbody>
+        <tr><td class="id">F1</td><td>1</td><td><strong>Validar la tarifa en el simulador de precios</strong><small>Sin código. Revisión conjunta con Producto en <code>pages/insurance/pricing</code>.</small></td><td>B2</td></tr>
+        <tr><td class="id">F2</td><td>1</td><td><strong>Revisar el selector de coberturas con 4 rangos</strong><small><code>OnboardingCoveragesDialog</code> y <code>coverageRanges.js</code> ya manejan muerte e invalidez; comprobar las dos opcionales con suma propia.</small></td><td>B1, <span class="tag tp">D10</span></td></tr>
+        <tr><td class="id">F3</td><td>2</td><td><strong>Ocupación obligatoria desde el catálogo propio</strong><small>En <code>EmissionApDetailsStep</code> y en el onboarding público. Hoy es opcional y depende del catálogo de otra aseguradora.</small></td><td>B5, <span class="tag tp">D2</span></td></tr>
+        <tr><td class="id">F4</td><td>2</td><td><strong>Mostrar clase de riesgo y desglose por cobertura</strong><small>Con los datos que devuelve la cotización, sin recalcular.</small></td><td>B6</td></tr>
+        <tr><td class="id">F5</td><td>2</td><td><strong>Estado «requiere suscripción»</strong><small>Cuando la ocupación no tiene clase: mensaje y siguiente paso, sin precio.</small></td><td>B7, <span class="tag tp">D3</span></td></tr>
+        <tr><td class="id">F6</td><td>2</td><td><strong>Pantalla de administración del catálogo</strong><small>Listado, edición y carga masiva de ocupaciones y clases.</small></td><td>B5</td></tr>
+        <tr><td class="id">F7</td><td>2</td><td><strong>Validaciones de forma y tests puros</strong><small><code>emissionWizardSchemas.js</code> y tests con <code>node:test</code> junto al código.</small></td><td>F3</td></tr>
+        <tr><td class="id">F8</td><td>3</td><td><strong>Flujo de colectivo</strong><small>Número de asegurados, descuento visible y carga de asegurados si hay certificados.</small></td><td>B11, B13</td></tr>
+        <tr><td class="id">F9</td><td>3</td><td><strong>Comisión por modalidad en el formulario de producto</strong><small><code>productSchema.js</code>.</small></td><td>B12</td></tr>
+        <tr><td class="id">F10</td><td>4</td><td><strong>Detalle de póliza AP</strong><small>Sumas por cobertura, clase de riesgo y documentos en <code>PolicyDetails.jsx</code>.</small></td><td>B8, B14</td></tr>
+        <tr><td class="id">F11</td><td>4</td><td><strong>Campos nuevos en el editor de plantillas</strong></td><td>B14</td></tr>
+        <tr><td class="id">F12</td><td>5</td><td><strong>Declaración de siniestro AP</strong><small>Selección de lesiones de la escala, días de incapacidad y monto calculado por el backend.</small></td><td>B17 a B19</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="contrato">
+  <h2>Contrato entre Backend y Frontend</h2>
+  <p class="sub">El punto donde más fácil se cruzan las responsabilidades. Conviene acordarlo antes de empezar la fase 2.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Lo que envía el frontend</h3>
+      <ul>
+        <li>Plan y coberturas opcionales elegidas</li>
+        <li>Suma asegurada por cobertura</li>
+        <li>Código de ocupación</li>
+        <li>Frecuencia de pago</li>
+        <li>Número de asegurados, solo en colectivo</li>
+      </ul>
+      <p style="margin-top:10px;font-size:14.5px">Nunca envía la clase de riesgo, una tasa ni un descuento.</p>
+    </div>
+    <div class="card">
+      <h3>Lo que devuelve el backend</h3>
+      <ul>
+        <li>Clase de riesgo resuelta (campo nuevo)</li>
+        <li>Prima por cobertura con su suma asegurada</li>
+        <li>Descuento aplicado y prima total</li>
+        <li>Opciones de fraccionamiento con el monto de cada cuota</li>
+        <li>Un error con código propio si la ocupación no tiene clase</li>
+      </ul>
+    </div>
+  </div>
+<pre>POST cotización
+{ "plan_id": 12, "selected_coverage_ids": [34],
+  "coverage_sum_assured": { "31": 10000, "32": 10000, "34": 2000 },
+  "context": { "occupation_code": "685" } }
+
+200
+{ "risk_class": 2, "total_premium": 53.50,
+  "applied_rules": [
+    { "coverage_id": 31, "sum_assured": 10000, "amount": 10.50 },
+    { "coverage_id": 32, "sum_assured": 10000, "amount": 7.00 },
+    { "coverage_id": 34, "sum_assured": 2000,  "amount": 36.00 } ] }
+
+422
+{ "code": "occupation_requires_underwriting" }</pre>
+  <p class="sub">Los identificadores son ilustrativos. La forma de la respuesta ya existe en <code>PriceCalculationResponse</code>; lo nuevo es <code>risk_class</code> y el código de error.</p>
+</section>
+
+<section id="matriz">
+  <h2>Matriz por fase</h2>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Fase</th><th><span class="tag tp">P</span> Producto</th><th><span class="tag tb">B</span> Backend</th><th><span class="tag tf">F</span> Frontend</th><th>Se da por terminada cuando</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong> Tarifa individual</td><td>D1, D4, D5 y casos de prueba</td><td>B1 a B3</td><td>F1, F2</td><td>El simulador devuelve las primas de los casos de prueba y Producto las aprueba.</td></tr>
+        <tr><td><strong>2</strong> Clase de riesgo</td><td>D2, D3, D8, D9, D10 y textos</td><td>B4 a B9</td><td>F3 a F7</td><td>Se emite una póliza individual de punta a punta y la clase no se puede alterar desde el cliente.</td></tr>
+        <tr><td><strong>3</strong> Colectivos</td><td>D6, D7</td><td>B10 a B13</td><td>F8, F9</td><td>Un colectivo de prueba recibe el descuento de su tramo y la comisión de 10%.</td></tr>
+        <tr><td><strong>4</strong> Documentos</td><td>D11 y revisión del cuadro póliza</td><td>B14 a B16</td><td>F10, F11</td><td>La aseguradora aprueba el Cuadro Recibo Póliza generado.</td></tr>
+        <tr><td><strong>5</strong> Siniestros</td><td>D12</td><td>B17 a B19</td><td>F12</td><td>Un siniestro de invalidez con dos lesiones calcula el monto según la escala y reduce la suma asegurada.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="orden">
+  <h2>Orden de arranque</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Se puede empezar hoy, sin esperar decisiones</h3>
+      <ul>
+        <li><span class="tag tb">B2</span> reglas de muerte, invalidez y gastos médicos</li>
+        <li><span class="tag tb">B3</span> test de la tarifa con los valores del reglamento</li>
+        <li><span class="tag tb">B4</span> <span class="tag tb">B5</span> estructura del catálogo, cargada con la tabla provisional del reglamento</li>
+        <li><span class="tag tb">B6</span> inyección de la clase en el servidor</li>
+        <li><span class="tag tf">F6</span> administración del catálogo</li>
+        <li>Acordar el contrato de cotización entre back y front</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Camino crítico para vender AP individual</h3>
+      <ul>
+        <li><span class="tag tp">D4</span> límites de suma asegurada y edades</li>
+        <li><span class="tag tp">D2</span> catálogo real de ocupaciones</li>
+        <li><span class="tag tp">D3</span> tratamiento de la ocupación sin clase</li>
+        <li><span class="tag tp">D9</span> si hay que enviar la póliza al core de la aseguradora</li>
+      </ul>
+      <p style="margin-top:10px;font-size:14.5px">D1 no está en el camino crítico si se lanza sin Incapacidad Temporal.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Basado en el Reglamento Actuarial de Accidentes Personales de Iberoamericana de Seguros (septiembre 2023), el Drive de insumos técnicos y la lectura del código de neo-insurtech-v3. Las tareas de frontend se derivan de los componentes existentes; no se ejecutó la aplicación para comprobarlas. Las recomendaciones son propuesta técnica y no sustituyen la decisión de Producto ni la confirmación de la aseguradora.
+</footer>
+
+</main>
+</body>
+</html>
