@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accidentes Personales Iberoamericana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: documento de una columna (máx. 880px), tablas de tarifa como pieza central, calculadora en panel destacado. */
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --ink:#16242b; --muted:#5a6a70; --line:#d9dfdc;
+  --accent:#0d6b63; --accent-soft:#e2f0ed; --warn:#9a5b00; --warn-soft:#fbf0d9; --ok:#1f6b3a; --ok-soft:#e3f1e6; --gap:#a23a2a; --gap-soft:#f8e5e1;
+  --display:"IBM Plex Serif",Georgia,serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10181b; --surface:#182226; --ink:#e6ecea; --muted:#9aaaa9; --line:#2c3a3e;
+    --accent:#5cc4b6; --accent-soft:#17332f; --warn:#e3b25a; --warn-soft:#33290f; --ok:#7fcf96; --ok-soft:#16301d; --gap:#f09a8a; --gap-soft:#3a1d18;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10181b; --surface:#182226; --ink:#e6ecea; --muted:#9aaaa9; --line:#2c3a3e;
+  --accent:#5cc4b6; --accent-soft:#17332f; --warn:#e3b25a; --warn-soft:#33290f; --ok:#7fcf96; --ok-soft:#16301d; --gap:#f09a8a; --gap-soft:#3a1d18;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px;display:flex;flex-direction:column;gap:44px}
+header .eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.15;margin:8px 0 12px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:23px;margin:0 0 6px;text-wrap:balance}
+h3{font-size:15px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+.lede{font-size:17.5px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:14px}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+nav a{color:var(--accent);text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:4px 10px;border-radius:999px}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);outline:none}
+.verdict{background:var(--accent-soft);border-left:4px solid var(--accent);padding:16px 18px;border-radius:4px}
+.verdict p{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.card p,.card li{font-size:14.5px}
+.card ul{margin:0;padding-left:18px}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--bg)}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ok{background:var(--ok-soft);color:var(--ok)} .wa{background:var(--warn-soft);color:var(--warn)} .ga{background:var(--gap-soft);color:var(--gap)}
+code{font-family:var(--mono);font-size:.88em;background:var(--bg);border:1px solid var(--line);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:var(--mono);font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;overflow-x:auto;margin:0;line-height:1.5}
+.calc{background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.calc form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-content:start}
+.calc label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);font-weight:500}
+.calc label.w{grid-column:1/-1}
+.calc input,.calc select{font:inherit;font-family:var(--mono);font-size:14.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 9px;width:100%;min-width:0}
+.calc input:focus-visible,.calc select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.out{display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.out .r{display:flex;justify-content:space-between;gap:12px}
+.out .r span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.out .tot{border-top:1px solid var(--line);padding-top:8px;margin-top:4px;font-weight:600;font-size:17px}
+.out .tot span:last-child{color:var(--accent)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.phase{display:grid;grid-template-columns:86px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.phase .k{font-family:var(--mono);font-size:12.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;padding-top:3px}
+.phase .k b{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:4px;text-transform:none;letter-spacing:0}
+.phase ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+.phase li{margin-bottom:4px}
+ol.q{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+ol.q li{max-width:70ch}
+ol.q b{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;border:1px solid var(--line);background:var(--surface);padding:2px 9px;border-radius:4px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+footer ul{margin:6px 0 0;padding-left:18px}
+@media (max-width:520px){h1{font-size:27px}.phase{grid-template-columns:1fr}.calc form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="eyebrow">Iberoamericana de Seguros · Ramo Personas · Propuesta técnica</div>
+  <h1>Accidentes Personales: reglamento actuarial y propuesta de implementación</h1>
+  <p class="lede">Lectura del Reglamento Actuarial (Caracas, septiembre 2023), contrastado con la tarifa aprobada del Drive de insumos técnicos y con el estado actual de neo-insurtech-v3.</p>
+  <nav aria-label="Secciones">
+    <a href="#resumen">Resumen</a><a href="#tarifa">Tarifa y calculadora</a><a href="#reglas">Reglas del producto</a><a href="#ocupaciones">Ocupaciones</a><a href="#encaje">Encaje con la plataforma</a><a href="#fases">Fases</a><a href="#preguntas">Preguntas abiertas</a>
+  </nav>
+</header>
+
+<section id="resumen">
+  <h2>Resumen</h2>
+  <div class="verdict">
+    <p><strong>La tarifa cabe en el motor de precios actual casi sin código.</strong> Es una tasa por cada US$ 1.000 de suma asegurada, por cobertura y por tipo de riesgo ocupacional (I a IV). El motor ya soporta reglas por cobertura con fórmula, tabla de tasas y suma asegurada elegida por cobertura. Lo que falta es: resolver el tipo de riesgo desde la ocupación en el servidor, el descuento por colectivo, la comisión diferenciada de colectivo y, en una segunda etapa, la escala de indemnizaciones para siniestros.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Qué define el reglamento</h3>
+      <ul>
+        <li>2 coberturas básicas y 2 opcionales</li>
+        <li>Tasas por US$ 1.000 según 4 tipos de riesgo</li>
+        <li>Tabla ocupación → tipo de riesgo</li>
+        <li>Descuento por colectivo, de 4% a 25%</li>
+        <li>Fraccionamiento sin recargo, de 1 a 12 cuotas</li>
+        <li>Prima en USD o Bs a tasa BCV del día de pago</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Qué no define</h3>
+      <ul>
+        <li>Sumas aseguradas mínimas y máximas</li>
+        <li>Edades de asegurabilidad</li>
+        <li>Base de cálculo de Incapacidad Temporal</li>
+        <li>Ocupaciones de riesgo III y IV</li>
+        <li>Recargos por cobertura (el core sí los maneja)</li>
+        <li>Los anexos con las tres cotizaciones no vienen en el PDF</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="tarifa">
+  <h2>Tarifa</h2>
+  <p class="sub">Tasa anual por cada US$ 1.000 de suma asegurada. Coincide con la hoja «Tarifa Productos de Personas» del Drive. Origen: tarifa aprobada por la Superintendencia, Oficio N° 06346 del 14/06/2010.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Tipo de riesgo</th><th class="n">Muerte accidental</th><th class="n">Invalidez permanente</th><th class="n">Incapacidad temporal</th><th class="n">Gastos médicos</th></tr></thead>
+      <tbody>
+        <tr><td>I</td><td class="n">0,75</td><td class="n">0,45</td><td class="n">31,00</td><td class="n">12,00</td></tr>
+        <tr><td>II</td><td class="n">1,05</td><td class="n">0,70</td><td class="n">42,00</td><td class="n">18,00</td></tr>
+        <tr><td>III</td><td class="n">1,60</td><td class="n">1,15</td><td class="n">66,00</td><td class="n">26,00</td></tr>
+        <tr><td>IV</td><td class="n">2,30</td><td class="n">1,75</td><td class="n">95,00</td><td class="n">34,00</td></tr>
+        <tr><td>Carácter</td><td>Básica</td><td>Básica</td><td>Opcional</td><td>Opcional</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Fórmula por cobertura: <code>prima = suma_asegurada / 1000 × tasa(tipo_riesgo)</code>. La prima anual es la suma de las coberturas contratadas, menos el descuento de colectivo si aplica. La cuota es <code>prima / m</code>.</p>
+
+  <h3>Calculadora de prima</h3>
+  <div class="calc">
+    <form id="f" onsubmit="return false">
+      <label class="w" for="risk">Tipo de riesgo
+        <select id="risk"><option value="0">I</option><option value="1" selected>II</option><option value="2">III</option><option value="3">IV</option></select>
+      </label>
+      <label for="ma">S.A. Muerte accidental (US$)<input id="ma" type="number" min="0" step="500" value="10000"></label>
+      <label for="ip">S.A. Invalidez permanente (US$)<input id="ip" type="number" min="0" step="500" value="10000"></label>
+      <label for="it">S.A. Incapacidad temporal (US$)<input id="it" type="number" min="0" step="100" value="0"></label>
+      <label for="gm">S.A. Gastos médicos (US$)<input id="gm" type="number" min="0" step="500" value="2000"></label>
+      <label for="n">Asegurados (colectivo)<input id="n" type="number" min="1" step="1" value="1"></label>
+      <label for="m">Cuotas (m)
+        <select id="m"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option selected>12</option></select>
+      </label>
+    </form>
+    <div class="out" id="out" aria-live="polite"></div>
+  </div>
+  <p class="note">El descuento de colectivo se aplica aquí sobre la prima total por asegurado. La base de Incapacidad Temporal está sin confirmar (ver preguntas abiertas), por eso arranca en cero.</p>
+</section>
+
+<section id="reglas">
+  <h2>Reglas del producto</h2>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Cobertura</th><th>Qué paga</th><th>Plazos y topes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Muerte accidental</strong><br><span class="pill ok">Básica</span></td><td>Suma asegurada a los beneficiarios designados.</td><td>Muerte dentro de 1 año desde el accidente.</td></tr>
+        <tr><td><strong>Invalidez permanente</strong><br><span class="pill ok">Básica</span></td><td>Porcentaje de la suma asegurada según la escala de indemnizaciones (5% a 100%).</td><td>Invalidez dentro de 1 año. Varias lesiones se suman con tope de 100%. Cada pago reduce la suma asegurada para accidentes futuros. Un pago de 100% termina la cobertura.</td></tr>
+        <tr><td><strong>Incapacidad temporal</strong><br><span class="pill wa">Opcional</span></td><td>Indemnización diaria del titular. Total: 100% del diario. Parcial: 50% del diario.</td><td>Inicio dentro de 30 días del accidente. Total hasta 365 días. Parcial hasta 180 días consecutivos.</td></tr>
+        <tr><td><strong>Gastos médicos</strong><br><span class="pill wa">Opcional</span></td><td>Costos razonables de atención médica, hospitalización, medicinas, ambulancia, rehabilitación y prótesis.</td><td>Atención iniciada dentro de 30 días. Gastos incurridos dentro de 1 año. La suma asegurada es por año-póliza. Las recaídas son secuelas del mismo evento.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Descuento por colectivo</h3>
+      <div class="tw" style="border:0">
+      <table>
+        <thead><tr><th>Asegurados</th><th class="n">Descuento</th></tr></thead>
+        <tbody>
+          <tr><td>10 a 50</td><td class="n">4%</td></tr><tr><td>51 a 100</td><td class="n">6%</td></tr><tr><td>101 a 200</td><td class="n">8%</td></tr>
+          <tr><td>201 a 300</td><td class="n">10%</td></tr><tr><td>301 a 400</td><td class="n">11%</td></tr><tr><td>401 a 500</td><td class="n">13%</td></tr>
+          <tr><td>501 a 750</td><td class="n">15%</td></tr><tr><td>751 a 1.000</td><td class="n">17%</td></tr><tr><td>1.001 a 1.500</td><td class="n">19%</td></tr>
+          <tr><td>1.501 a 2.000</td><td class="n">21%</td></tr><tr><td>2.001 a 2.500</td><td class="n">23%</td></tr><tr><td>Más de 2.501</td><td class="n">25%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note" style="margin-top:8px">Providencia N° FSAA-003856 del 18/11/2013. El tramo de exactamente 2.501 asegurados queda sin definir en el texto.</p>
+    </div>
+    <div class="card">
+      <h3>Gastos incluidos en la tasa</h3>
+      <div class="tw" style="border:0">
+      <table>
+        <tbody>
+          <tr><td>Gastos de administración</td><td class="n">18%</td></tr>
+          <tr><td>Comisión, individual</td><td class="n">12,5%</td></tr>
+          <tr><td>Comisión, colectivo</td><td class="n">10%</td></tr>
+          <tr><td>Utilidad esperada</td><td class="n">5%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 style="margin-top:14px">Fraccionamiento</h3>
+      <p>Cuota = prima comercial / m, con m de 1 a 12. Sin recargo financiero.</p>
+      <h3>Moneda</h3>
+      <p>USD, o su equivalente en Bs a la tasa oficial BCV del momento del pago.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ocupaciones">
+  <h2>Clasificación ocupacional</h2>
+  <p class="sub">La tabla 9.1 del reglamento, sin duplicados. Solo asigna riesgos I y II, y tres ocupaciones aparecen con ambos.</p>
+  <div class="card">
+    <h3>Riesgo I</h3>
+    <div class="chips"><span>Abogado</span><span>Abogados de bufete solamente</span><span>Actuario</span><span>Administ. agentes publicitario</span><span>Agentes</span><span>Agentes de seguros y soc. de corretaje</span><span>Ama de casa</span><span>Aprendiz de cajera(o)</span><span>Asistente de oficina</span><span>Cirujano</span><span>Comerciante</span><span>Director</span><span>Doméstica</span><span>Enfermera(o)</span><span>Gerente</span><span>Herrero</span><span>Ingeniero</span><span>Jefe técnico</span><span>Médico</span><span>Mensajeros s/ moto</span><span>Productor</span><span>Profesor</span><span>Técnico con labores de oficina</span><span>Telecomunicaciones, empleado de</span></div>
+  </div>
+  <div class="card">
+    <h3>Riesgo II</h3>
+    <div class="chips"><span>Carpinteros c/ sierra mecánica</span><span>Obrero</span></div>
+  </div>
+  <div class="card" style="border-color:var(--gap)">
+    <h3>Aparecen como I y como II <span class="pill ga">Requiere definición</span></h3>
+    <div class="chips"><span>Abogados de entidades sin bufete propio</span><span>Chofer</span><span>Ocupación no identificada</span></div>
+    <p style="margin-top:10px">La tabla parece un extracto de la cartera, no el catálogo completo. El core de Iberoamericana maneja ocupación y clase de riesgo como códigos (campos <code>OCUPACION 990050</code> y <code>CLASE DE RIESGO 500007</code> en <code>datos_ap_individual.xlsx</code>), así que el catálogo real con riesgos III y IV debe existir allí.</p>
+  </div>
+</section>
+
+<section id="encaje">
+  <h2>Encaje con la plataforma</h2>
+  <p class="sub">Qué pide el reglamento frente a lo que ya existe en <code>apps/backend/src/modules</code>.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Requisito</th><th>Hoy en el repo</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Tasa por cobertura y por US$ 1.000</td><td><code>PricingRule</code> con <code>scope_type="coverage"</code>, <code>amount_type="formula"</code> y <code>table(...)</code> sobre <code>table_ref.entries</code>.</td><td><span class="pill ok">Configurable</span></td></tr>
+        <tr><td>Suma asegurada distinta por cobertura</td><td><code>plan_coverage_ranges</code> ya resuelve <code>sum_assured</code> por cobertura y pone la prima base del plan en 0.</td><td><span class="pill ok">Configurable</span></td></tr>
+        <tr><td>Coberturas básicas y opcionales</td><td><code>ProductPlanCoverage.is_optional</code>; las obligatorias se cobran siempre.</td><td><span class="pill ok">Configurable</span></td></tr>
+        <tr><td>Fraccionamiento sin recargo</td><td><code>payments/installments.py</code> divide sin recargo en 1, 2, 4 y 12 cuotas.</td><td><span class="pill wa">Parcial</span></td></tr>
+        <tr><td>USD o Bs a tasa BCV</td><td><code>exchange_rates</code> y el checkout ya muestran el monto en Bs.</td><td><span class="pill ok">Existe</span></td></tr>
+        <tr><td>Tipo de riesgo desde la ocupación</td><td><code>PersonalAccidentRiskData.risk_class</code> existe como texto libre. No hay catálogo ni se inyecta al cálculo; el contexto de precio llega en la petición.</td><td><span class="pill ga">Falta</span></td></tr>
+        <tr><td>Descuento por colectivo</td><td>Las reglas porcentuales se calculan sobre <code>base_premium</code>, que es 0 en planes con rangos. No hay forma de descontar sobre el subtotal de coberturas.</td><td><span class="pill ga">Falta</span></td></tr>
+        <tr><td>Comisión 12,5% individual y 10% colectivo</td><td><code>Product.intermediary_commission</code> es un único valor por producto.</td><td><span class="pill ga">Falta</span></td></tr>
+        <tr><td>Datos del riesgo AP</td><td>Faltan suma de incapacidad temporal, deporte, ingreso mensual y recargos por cobertura. Hoy caben en <code>additional_data</code>.</td><td><span class="pill wa">Parcial</span></td></tr>
+        <tr><td>Escala de indemnizaciones y topes de siniestro</td><td>El módulo <code>claims</code> no conoce la escala ni los límites de días o de 100%.</td><td><span class="pill ga">Falta</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Supuesto de fondo: Iberoamericana se tarifica dentro de la plataforma con el motor de precios, a diferencia de Seguros Caracas, cuyo AP se cotiza por integración externa. La carpeta de insumos (numeración, cuadros póliza, contabilidad, reaseguros) apunta a que Neo opera como núcleo de emisión para esta aseguradora.</p>
+</section>
+
+<section id="fases">
+  <h2>Propuesta por fases</h2>
+
+  <div class="phase">
+    <div class="k">Fase 1<b>Solo configuración</b></div>
+    <div>
+      <h3>Producto y tarifa individual</h3>
+      <ul>
+        <li>Producto «Accidentes Personales» con categoría <code>accidentes_personales</code>, aseguradora Iberoamericana, moneda USD, beneficiarios activados.</li>
+        <li>Un plan con las 4 coberturas: muerte e invalidez obligatorias, incapacidad y gastos médicos opcionales. Un rango en <code>plan_coverage_ranges</code> por cobertura.</li>
+        <li>Variable de precio <code>risk_class</code> numérica (1 a 4).</li>
+        <li>Cuatro reglas de cobertura cargadas con <code>import_pricing_rules</code>. Ejemplo para muerte accidental:</li>
+      </ul>
+<pre>scope_type:   "coverage"      scope_id: &lt;id Muerte Accidental&gt;
+amount_type:  "formula"
+formula_expr: "sum_assured / 1000 * table(risk_class)"
+table_ref:    {"entries": {"1": 0.75, "2": 1.05, "3": 1.60, "4": 2.30}}</pre>
+      <ul>
+        <li>Frecuencias permitidas del plan: anual, semestral, trimestral y mensual.</li>
+        <li>Verificación: el simulador de precios debe dar US$ 53,50 para riesgo II con 10.000 / 10.000 / 2.000 en gastos médicos.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="k">Fase 2<b>Backend y frontend</b></div>
+    <div>
+      <h3>Tipo de riesgo resuelto en el servidor</h3>
+      <ul>
+        <li>Catálogo nuevo ocupación → clase de riesgo por aseguradora (tabla propia con migración, en la línea de <code>plan_coverage_ranges</code>: vertical aislada, sin tocar <code>Plan</code>).</li>
+        <li>Al cotizar y al emitir, el backend toma <code>occupation_code</code>, busca la clase y la inyecta como <code>risk_class</code> en el contexto de <code>calculate_price</code>. El valor que mande el cliente se ignora, para que no se pueda bajar la prima manipulando la petición.</li>
+        <li>Ocupación sin clase asignada: bloquear la venta automática y derivar a suscripción, en vez de asumir riesgo I.</li>
+        <li>Persistir ocupación, clase y sumas por cobertura en <code>PersonalAccidentRiskData</code>; agregar la suma de incapacidad temporal.</li>
+        <li>Frontend: el paso <code>EmissionApDetailsStep</code> y el onboarding público pasan la ocupación a obligatoria para este producto y muestran la clase resultante.</li>
+        <li>Tests unitarios junto al código: resolución de clase, ocupación desconocida y prima por las 4 clases.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="k">Fase 3<b>Motor de precios</b></div>
+    <div>
+      <h3>Colectivos</h3>
+      <ul>
+        <li>Nueva etapa en <code>calculate_price</code>: reglas de plan que se evalúan después de las coberturas y reciben <code>subtotal</code> en el contexto. El descuento queda como una regla con tabla por tramo de <code>insured_count</code>.</li>
+        <li>Sin cambios para los planes existentes: la etapa solo corre para reglas marcadas con el nuevo destino.</li>
+        <li>Comisión por modalidad: 12,5% individual y 10% colectivo, como override por plan o por modalidad sobre <code>intermediary_commission</code>.</li>
+        <li>Emisión colectiva con certificados por asegurado: confirmar primero si entra en el alcance (ver preguntas).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="k">Fase 4<b>Documentos</b></div>
+    <div>
+      <h3>Cuadro Recibo Póliza y anexos</h3>
+      <ul>
+        <li>Plantillas con las piezas del Drive: Cuadros Pólizas, Condiciones Generales y Particulares, Solicitud de Seguro.</li>
+        <li>Campos derivados nuevos en <code>documents/generation</code>: clase de riesgo, suma y prima por cobertura, indemnización diaria.</li>
+        <li>Anexos de Moneda Extranjera y de Fraccionamiento (carpeta Anexos/AP) como documentos adjuntos del producto.</li>
+        <li>Numeración según «Rango de Numeración» y <code>numeracion_sucursal_canales</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="k">Fase 5<b>Siniestros</b></div>
+    <div>
+      <h3>Escala de indemnizaciones</h3>
+      <ul>
+        <li>Catálogo de la escala (lesión → porcentaje) y cálculo de la indemnización de invalidez: suma con tope de 100%, falanges a la mitad o a un tercio, reducción de la suma asegurada tras cada pago.</li>
+        <li>Validaciones de plazo: 1 año para muerte e invalidez, 30 días para inicio de incapacidad y gastos médicos, 365 y 180 días de tope diario.</li>
+        <li>Consumo de la suma de gastos médicos por año-póliza.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Las fases 1 y 2 bastan para vender AP individual. La 3 solo hace falta si se venden colectivos. La 4 depende de recibir las plantillas definitivas. La 5 puede ir después del lanzamiento.</p>
+</section>
+
+<section id="preguntas">
+  <h2>Preguntas abiertas para Iberoamericana</h2>
+  <ol class="q">
+    <li><b>Base de Incapacidad Temporal.</b> La tasa es de 31 a 95 por US$ 1.000, pero la cobertura paga una indemnización diaria. Hay que confirmar si la suma asegurada es el total anual (diario × 365), un capital del cual se deriva el diario, u otra base.</li>
+    <li><b>Catálogo completo de ocupaciones.</b> Con su clase de riesgo, incluidas III y IV, y la definición para Chofer, Abogados de entidades y Ocupación no identificada.</li>
+    <li><b>Límites de suma asegurada y edades.</b> Mínimos y máximos por cobertura, relación entre ellas (por ejemplo gastos médicos como fracción de muerte) y edades de ingreso y permanencia. El repo asume 18 a 65 para AP si el plan no dice otra cosa.</li>
+    <li><b>Fraccionamiento.</b> El reglamento permite de 1 a 12 cuotas; la plataforma ofrece 1, 2, 4 y 12. Confirmar si alcanza o si hacen falta las demás.</li>
+    <li><b>Colectivos.</b> Si se venderán por la plataforma, si el descuento va sobre la prima total y cómo se trata el tramo de 2.501 asegurados.</li>
+    <li><b>Recargos.</b> El core tiene recargo por cobertura (muerte, invalidez, incapacidad, gastos médicos) y un campo de deporte. El reglamento no los menciona; confirmar si se usan y con qué criterio.</li>
+    <li><b>Emisión.</b> Confirmar que la póliza se emite en la plataforma y si además hay que enviarla al core de Iberoamericana (producto <code>50020</code>) con la estructura de <code>datos_ap_individual.xlsx</code>.</li>
+  </ol>
+</section>
+
+<footer>
+  Fuentes consultadas
+  <ul>
+    <li>Reglamento Actuarial, Póliza de Seguro de Accidentes Personales, Iberoamericana de Seguros C.A. (11 páginas, septiembre 2023). El cuadro del estudio de mercado es una imagen y la columna de Seguros Pirámide no es legible completa.</li>
+    <li>Drive «Insumos técnicos»: Tarifas aprobadas / Tarifa Productos de Personas.xlsx; Tablas de Datos / Personas / datos_ap_individual.xlsx; listado de Anexos / AP.</li>
+    <li>No leídos: los PDF de Anexo Fraccionamiento y Anexo Moneda Extranjera, ni las carpetas de condiciones y cuadros póliza.</li>
+    <li>Repositorio neo-insurtech-v3: módulos pricing, plans, plan_coverage_ranges, coverages, subscription, payments, products/integrations.</li>
+  </ul>
+</footer>
+
+</main>
+<script>
+(function(){
+  var R={ma:[0.75,1.05,1.60,2.30],ip:[0.45,0.70,1.15,1.75],it:[31,42,66,95],gm:[12,18,26,34]};
+  var L={ma:'Muerte accidental',ip:'Invalidez permanente',it:'Incapacidad temporal',gm:'Gastos médicos'};
+  var T=[[10,4],[51,6],[101,8],[201,10],[301,11],[401,13],[501,15],[751,17],[1001,19],[1501,21],[2001,23],[2501,25]];
+  function disc(n){var d=0;for(var i=0;i<T.length;i++){if(n>=T[i][0])d=T[i][1];}return d;}
+  function $(id){return document.getElementById(id);}
+  function fmt(x){return 'US$ '+x.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function row(a,b,c){return '<div class="r'+(c?' '+c:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';}
+  function run(){
+    var r=+$('risk').value,sub=0,h='';
+    ['ma','ip','it','gm'].forEach(function(k){
+      var sa=Math.max(0,+$(k).value||0),p=sa/1000*R[k][r];sub+=p;
+      if(sa>0)h+=row(L[k]+' <span style="color:var(--muted)">× '+R[k][r].toLocaleString('es-VE',{minimumFractionDigits:2})+'</span>',fmt(p));
+    });
+    var n=Math.max(1,Math.floor(+$('n').value||1)),d=disc(n),tot=sub*(1-d/100),m=+$('m').value;
+    h+=row('Subtotal',fmt(sub));
+    if(d>0)h+=row('Descuento colectivo '+d+'%','− '+fmt(sub*d/100));
+    h+=row('Prima anual por asegurado',fmt(tot),'tot');
+    if(m>1)h+=row('Cuota ('+m+' pagos)',fmt(tot/m));
+    if(n>1)h+=row('Prima anual del colectivo ('+n+')',fmt(tot*n));
+    $('out').innerHTML=h;
+  }
+  $('f').addEventListener('input',run);run();
+})();
+</script>
+</body>
+</html>
