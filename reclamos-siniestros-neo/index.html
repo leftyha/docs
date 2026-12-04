@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reclamos y siniestros en Neo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: documento de trabajo en una columna ancha; chips de navegación arriba, tablas con identificador por regla y tarjetas por ramo. */
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --ink:#1a2420; --muted:#5d6b64; --line:#d6ddd8;
+  --accent:#1d6b52; --accent-soft:#e3f0ea;
+  --ok:#1d6b52; --ok-soft:#e3f0ea; --warn:#8a5a00; --warn-soft:#f7edd4; --bad:#a23b2c; --bad-soft:#f8e4e0;
+  --display:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111815; --surface:#19231f; --ink:#e5ece8; --muted:#9baba3; --line:#2b3933;
+    --accent:#6fcfab; --accent-soft:#1a3329;
+    --ok:#6fcfab; --ok-soft:#1a3329; --warn:#e6bd66; --warn-soft:#3a2f17; --bad:#f09a8b; --bad-soft:#40211c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111815; --surface:#19231f; --ink:#e5ece8; --muted:#9baba3; --line:#2b3933;
+  --accent:#6fcfab; --accent-soft:#1a3329;
+  --ok:#6fcfab; --ok-soft:#1a3329; --warn:#e6bd66; --warn-soft:#3a2f17; --bad:#f09a8b; --bad-soft:#40211c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+main{max-width:1080px;margin:0 auto;padding:40px 20px 72px;display:flex;flex-direction:column;gap:48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.9rem,4.6vw,2.7rem);font-weight:700}
+h2{font-size:1.5rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:600;font-family:var(--body)}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:16px;scroll-margin-top:16px}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.read{max-width:70ch}
+.muted{color:var(--muted);font-size:.92rem}
+code{font-family:var(--mono);font-size:.85em;background:var(--accent-soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font-size:.88rem;color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+nav a:hover{border-color:var(--accent);color:var(--accent)}
+a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card ul,.card ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.94rem}
+.card .no{color:var(--muted);font-size:.88rem;border-top:1px dashed var(--line);padding-top:8px}
+.id{font-family:var(--mono);font-size:.78rem;font-weight:500;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.pill{display:inline-block;font-size:.74rem;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.ok{background:var(--ok-soft);color:var(--ok)} .part{background:var(--warn-soft);color:var(--warn)} .miss{background:var(--bad-soft);color:var(--bad)}
+
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;list-style:none;margin:0;padding:0}
+.flow li{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;flex:1 1 150px;display:flex;flex-direction:column;gap:2px;font-size:.86rem;color:var(--muted)}
+.flow li b{color:var(--ink);font-size:.95rem}
+.flow li.new{border-color:var(--accent);border-style:dashed}
+.flow li.end{background:var(--accent-soft)}
+
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:.93rem}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:500}
+td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:0}
+td b{display:block}
+td small{color:var(--muted);font-size:.88rem;display:block;margin-top:2px}
+
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;align-items:end}
+.calc label{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted)}
+.calc input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.out{display:flex;flex-direction:column;gap:2px}
+.out span{font-size:.82rem;color:var(--muted)}
+.out b{font-family:var(--display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+
+.phase{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 20px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.phase .tag{display:flex;flex-direction:column;gap:4px}
+.phase .tag b{font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;color:var(--accent)}
+.phase .tag span{font-size:.82rem;color:var(--muted)}
+.phase ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.94rem}
+.phase .done{margin-top:8px;font-size:.9rem;color:var(--muted)}
+@media (max-width:640px){.phase{grid-template-columns:1fr}}
+footer{color:var(--muted);font-size:.86rem;border-top:1px solid var(--line);padding-top:16px;max-width:80ch}
+</style>
+</head>
+<body>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <p class="eyebrow">Neo Insurtech · Siniestros · Operación en Venezuela</p>
+  <h1>Reclamos y siniestros: cómo debe funcionar en Neo</h1>
+  <p class="read">Funcionamiento objetivo del expediente de siniestro, desde el aviso hasta el cierre, con las reglas por etapa, por ramo y por canal. Cada regla, tarea y decisión tiene un identificador para poder referirse a ella.</p>
+  <nav aria-label="Secciones">
+    <a href="#resumen">Resumen</a><a href="#ciclo">Ciclo del expediente</a><a href="#reglas">Reglas por etapa</a><a href="#plazo">Plazo legal</a><a href="#dinero">Reserva y pago</a><a href="#ramos">Por ramo</a><a href="#canales">Canales</a><a href="#ciclos">Relación con otros ciclos</a><a href="#encaje">Encaje con la plataforma</a><a href="#fases">Fases</a><a href="#decisiones">Decisiones abiertas</a>
+  </nav>
+</header>
+
+<section id="resumen">
+  <h2>Resumen</h2>
+  <p class="callout read"><strong>Regla base:</strong> un siniestro en Neo es un expediente que permite demostrar, en cualquier momento, qué se recibió, qué decidió la aseguradora, con qué documentos, por qué monto y dentro de qué plazo. El dinero ya se controla bien. Lo que hay que completar es el expediente alrededor del dinero.</p>
+  <div class="grid">
+    <div class="card"><h3>Qué garantiza el expediente</h3><ul>
+      <li>Acuse con folio, fecha, canal e identidad de quien avisa</li>
+      <li>Póliza, anexos y cobertura que regían el día del hecho</li>
+      <li>Recaudos custodiados con fecha de recepción y constancia de expediente completo</li>
+      <li>Decisión escrita y motivada, con evidencia de envío</li>
+      <li>Reserva, pago y recuperación conciliados con contabilidad</li>
+      <li>Una sola cronología con autor y fecha de cada cambio</li></ul></div>
+    <div class="card"><h3>Reglas que no dependen del canal</h3><ul>
+      <li>Formulario, lote y chatbot pasan por la misma admisión</li>
+      <li>Recibir un aviso no es admitir cobertura</li>
+      <li>El estado nunca paga: lo cambia el pago registrado</li>
+      <li>No se rechaza sin motivo ni se cierra con saldo sin explicar</li>
+      <li>El vencimiento se calcula solo y se escala antes de cumplirse</li></ul></div>
+    <div class="card"><h3>Qué depende de la póliza</h3><ul>
+      <li>Lista de recaudos y plazo de aviso del reclamante</li>
+      <li>Hecho que inicia el plazo de la aseguradora</li>
+      <li>Límites, deducibles y facultades de autorización</li>
+      <li>Método de reserva por ramo</li>
+      <li>Moneda de pago y tasa aplicable</li></ul>
+      <p class="no">Se parametriza por producto, con fuente, versión y fecha de aplicación.</p></div>
+  </div>
+</section>
+
+<section id="ciclo">
+  <h2>Ciclo del expediente</h2>
+  <p class="read">Estados por los que pasa un siniestro. El borde punteado marca el hito que hoy no existe y que ancla el plazo legal.</p>
+  <ol class="flow">
+    <li><b>Recibido</b>Acuse con folio. Aún no hay decisión de cobertura.</li>
+    <li><b>En revisión</b>Analista asignado. Se reconstruye la cobertura al hecho.</li>
+    <li><b>Pendiente de recaudos</b>Faltantes notificados al reclamante.</li>
+    <li class="new"><b>Expediente completo</b>Último recaudo o informe de ajuste. Arranca el cómputo.</li>
+    <li><b>Pendiente de autorización</b>Supera la facultad del analista.</li>
+    <li><b>Autorizado</b>Monto aprobado, autor y alcance registrados.</li>
+    <li><b>En pago</b>Orden emitida. Pagos parciales permitidos.</li>
+    <li class="end"><b>Pagado</b>Acumulado igual al aprobado. Libera la reserva.</li>
+    <li class="end"><b>Rechazado</b>Total o parcial, con decisión escrita notificada.</li>
+    <li class="end"><b>Cerrado</b>Sin saldo pendiente, o con saldo explicado y aprobado.</li>
+  </ol>
+  <p class="muted read">Cancelado queda disponible antes de la autorización, para avisos duplicados o desistidos. Un expediente cerrado admite una revisión posterior vinculada (inconformidad o queja), sin reabrir ni duplicar el folio.</p>
+</section>
+
+<section id="reglas">
+  <h2>Reglas por etapa</h2>
+  <div class="tw"><table>
+    <thead><tr><th>ID</th><th>Etapa</th><th>Qué hace Neo</th><th>Qué queda en el expediente</th></tr></thead>
+    <tbody>
+    <tr><td><span class="id">R1</span></td><td><b>Aviso</b></td><td>Genera el folio y entrega acuse al reclamante. Asigna el aviso a una bandeja con responsable.</td><td>Fecha y hora, canal, identidad de quien avisa, fecha del hecho y fecha de conocimiento.</td></tr>
+    <tr><td><span class="id">R2</span></td><td><b>Cobertura al hecho</b></td><td>Reconstruye la póliza, los anexos y la cobertura vigentes el día del hecho. Admite para análisis un aviso recibido después de vencer o renovar la póliza.</td><td>Versión contractual aplicada, renovación correspondiente y resultado de la verificación.</td></tr>
+    <tr><td><span class="id">R3</span></td><td><b>Recaudos</b></td><td>Presenta la lista exigible según producto y solicitante. Recibe el archivo, lo custodia y marca faltantes.</td><td>Original y versiones, fecha de recepción de cada recaudo, quién lo cargó y constancia de expediente completo.</td></tr>
+    <tr><td><span class="id">R4</span></td><td><b>Evaluación</b></td><td>Aplica límites por cobertura, deducibles y saldo disponible. Deriva a autorización cuando el monto supera la facultad del analista.</td><td>Cálculo, evaluador, facultad aplicada y alcance de cada autorización con su código y vigencia.</td></tr>
+    <tr><td><span class="id">R5</span></td><td><b>Reserva</b></td><td>Constituye la estimación al admitir el reclamo, la ajusta con cada evaluación y la libera al terminar.</td><td>Movimientos con concepto y saldo, cada uno con su evento contable.</td></tr>
+    <tr><td><span class="id">R6</span></td><td><b>Pago</b></td><td>Separa aprobación, orden y pago efectivo. Controla neto contra bruto y acumulado contra aprobado, en la misma moneda o con tasa documentada.</td><td>Beneficiario, moneda, tasa y su fecha, referencia bancaria y conciliación.</td></tr>
+    <tr><td><span class="id">R7</span></td><td><b>Rechazo</b></td><td>Exige hechos, fundamento y cuantía rechazada. Genera la decisión escrita y la envía al reclamante dentro del plazo.</td><td>Texto enviado, versión, destinatario, canal y evidencia de envío con fecha efectiva.</td></tr>
+    <tr><td><span class="id">R8</span></td><td><b>Cierre</b></td><td>Antes de liberar saldos, pide explicar la diferencia entre aprobado y pagado.</td><td>Motivo del cierre, quién lo aprobó y saldo liberado.</td></tr>
+    <tr><td><span class="id">R9</span></td><td><b>Recuperaciones</b></td><td>Registra salvamento o subrogación sobre un siniestro con pagos, y contabiliza lo cobrado por separado.</td><td>Vínculo con el pago original, monto esperado, monto cobrado o motivo de anulación.</td></tr>
+    <tr><td><span class="id">R10</span></td><td><b>Historial</b></td><td>Guarda el cambio de estado y su registro en una misma transacción. Muestra una cronología única.</td><td>Autor, fechas, estado anterior y nuevo, soportes y comunicaciones.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="plazo">
+  <h2>Plazo legal</h2>
+  <p class="callout read"><strong>Artículo 123 de la Ley de la Actividad Aseguradora.</strong> La indemnización se paga en un máximo de 20 días continuos contados desde la entrega del último recaudo o del informe de ajuste de pérdidas, según el caso. Dentro del mismo lapso se notifica por escrito el rechazo total o parcial, con sus causas de hecho y de derecho. Gaceta Oficial 6.770 Extraordinario, 29 de noviembre de 2023.</p>
+  <div class="card">
+    <h3>Cálculo del vencimiento</h3>
+    <div class="calc">
+      <label for="fecha-completo">Fecha de expediente completo
+        <input type="date" id="fecha-completo" value="2026-12-04"></label>
+      <div class="out"><span>Vence el</span><b id="vence">24/12/2026</b></div>
+      <div class="out"><span>Alerta al responsable</span><b id="alerta">19/12/2026</b></div>
+    </div>
+    <p class="muted">Días continuos: cuentan fines de semana y feriados. La alerta a 5 días del vencimiento es una propuesta (ver <span class="id">D2</span>). Neo debe guardar por separado las fechas de conocimiento, aviso, cada recaudo, informe de ajuste y notificación.</p>
+  </div>
+  <p class="read muted">El plazo de aviso del reclamante es otro cómputo y viene del condicionado. Ejemplo del informe de origen: un condicionado de RCV prevé aviso escrito en 15 días hábiles desde el conocimiento del hecho. Los dos plazos se configuran por producto y no se mezclan.</p>
+</section>
+
+<section id="dinero">
+  <h2>Reserva, pago y cierre</h2>
+  <div class="grid">
+    <div class="card"><h3>Reserva</h3><ul>
+      <li>Nace con la admisión, por el método que defina Actuaría</li>
+      <li>Nunca queda con saldo negativo</li>
+      <li>Se libera sola al pagar el total, rechazar, cerrar o cancelar</li>
+      <li>La reserva pendiente por expediente concilia con el mayor</li></ul>
+      <p class="no">Norma de contraste: Providencia SAA-01-0485-2024, reservas para siniestros pendientes de pago.</p></div>
+    <div class="card"><h3>Pago</h3><ul>
+      <li>Solo sobre un siniestro autorizado</li>
+      <li>El neto no supera el bruto; el acumulado no supera el aprobado</li>
+      <li>Un pago parcial deja el expediente en pago; el total lo marca pagado</li>
+      <li>Pago y evento contable se guardan juntos o no se guarda ninguno</li></ul>
+      <p class="no">Un siniestro de fondo administrado lo contabiliza el fondo, no la aseguradora.</p></div>
+    <div class="card"><h3>Ejemplo de cierre</h3><ul>
+      <li>Aprobado: 100. Pagado: 40. Pendiente: 60</li>
+      <li>Para cerrar, el expediente explica los 60: desistimiento, ajuste del aprobado o pago restante</li>
+      <li>Con dos monedas, exige tasa, fecha, origen y equivalente</li>
+      <li>La recuperación posterior se enlaza al pago original</li></ul>
+      <p class="no">Sin esa explicación, Neo no permite cerrar ni liberar.</p></div>
+  </div>
+</section>
+
+<section id="ramos">
+  <h2>Por ramo</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Ramo</th><th>Cómo se tramita</th><th>Qué debe modelar Neo</th></tr></thead>
+    <tbody>
+    <tr><td><b>Salud y hospitalización</b></td><td>Carta aval: la clínica o el asegurado la solicita con informe médico y presupuesto. Reembolso: el asegurado ya pagó y presenta los soportes del gasto.</td><td>Elegibilidad del afiliado, tarifa negociada, deducible, copago, coaseguro y límite anual. Emisión del aval, factura final y quién asume cada parte del pago.</td></tr>
+    <tr><td><b>Automóvil, daño propio</b></td><td>El asegurado declara el accidente y las piezas afectadas, y entrega los documentos para tramitar la reparación.</td><td>Inspección, informe de ajuste, orden al taller y pago al taller o al asegurado.</td></tr>
+    <tr><td><b>Responsabilidad civil de vehículos</b></td><td>Reclama un tercero perjudicado. Algunos supuestos exigen actuaciones de la autoridad de tránsito.</td><td>Tercero como parte del expediente, daños materiales o personales por separado y plazo de aviso del condicionado.</td></tr>
+    <tr><td><b>Fianzas</b></td><td>El acreedor reclama por incumplimiento del afianzado y la decisión puede ser total, parcial o rechazo.</td><td>Acreedor, obligación incumplida, requerimiento y garantías. La decisión parcial lleva explicación y saldo trazable.</td></tr>
+    <tr><td><b>Vida</b></td><td>Los beneficiarios acreditan identidad, legitimación y el hecho cubierto.</td><td>Un pago por beneficiario según la distribución designada.</td></tr>
+    <tr><td><b>Otros daños</b></td><td>Se prueba el interés asegurado y se valora la pérdida con peritaje.</td><td>Informe de ajuste como hito que inicia el plazo, y salvamento vinculado.</td></tr>
+    </tbody></table></div>
+  <p class="muted read">Marco de referencia: normas de contratos de seguro, de salud y de fianza publicadas en la Gaceta Oficial 6.835 Extraordinario del 3 de septiembre de 2024, y el condicionado de cada producto.</p>
+</section>
+
+<section id="canales">
+  <h2>Canales de entrada</h2>
+  <div class="grid">
+    <div class="card"><h3>Formulario interno</h3><ul><li>Valida cobertura al hecho (<span class="id">R2</span>)</li><li>Devuelve el folio y abre el expediente</li><li>Registra al usuario que da el alta</li></ul></div>
+    <div class="card"><h3>Chatbot</h3><ul><li>Identifica la póliza y recoge los datos por ramo</li><li>Crea el reclamo con las mismas reglas y devuelve el folio</li><li>Si no puede crearlo, deja una gestión humana identificada en la bandeja</li></ul></div>
+    <div class="card"><h3>Importación por lote</h3><ul><li>Cada fila pasa por el servicio de alta, no por inserción directa</li><li>Conserva origen, número anterior y resultado por fila</li><li>Repetir un lote no duplica expedientes</li></ul></div>
+  </div>
+</section>
+
+<section id="ciclos">
+  <h2>Relación con el resto de Neo</h2>
+  <p class="read">Qué otro ciclo toca cada paso del siniestro, qué debe intercambiar con él y cómo está hoy esa conexión en el código.</p>
+  <p class="callout read"><strong>Regla de integración:</strong> siniestros no escribe en los libros ni en la caja de otro módulo. Publica un evento o llama al servicio del módulo dueño dentro de la misma transacción, de modo que el hecho y su efecto se guardan juntos o no se guarda ninguno.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Paso</th><th>Ciclo de Neo</th><th>Cómo debe relacionarse</th><th>Hoy en el repositorio</th><th>Estado</th></tr></thead>
+    <tbody>
+    <tr><td><span class="id">R1</span> Aviso</td><td><b>Clientes</b></td><td>El siniestro aparece en la ficha del cliente a través de sus pólizas.</td><td>La ficha del cliente lista sus siniestros.</td><td><span class="pill ok">Existe</span></td></tr>
+    <tr><td><span class="id">R1</span> Aviso</td><td><b>Notificaciones y WhatsApp</b></td><td>El acuse, los faltantes y la decisión salen por correo o WhatsApp y quedan ligados al expediente.</td><td>El historial de la póliza ya busca comunicaciones ligadas a un siniestro, pero siniestros no envía ninguna.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td><span class="id">R2</span> Cobertura</td><td><b>Pólizas y renovaciones</b></td><td>Toma de la póliza el estado, la vigencia y la renovación que regía el día del hecho. El historial de la póliza muestra el siniestro en su periodo.</td><td>Lee estado y vigencia, guarda la renovación y el historial de la póliza ubica cada siniestro por periodo.</td><td><span class="pill ok">Existe</span></td></tr>
+    <tr><td><span class="id">R2</span> Cobertura</td><td><b>Cobranza y recibos</b></td><td>Verifica que la prima del periodo del hecho estaba al día, según la regla del producto.</td><td>Solo se consulta el estado de la póliza. No se miran recibos ni pagos de prima.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td><span class="id">R3</span> Recaudos</td><td><b>Documentos</b></td><td>Los recaudos se guardan con el servicio de documentos de la plataforma, con dueño siniestro.</td><td>El servicio de documentos ya admite el dueño <code>claim</code>. Siniestros usa una tabla propia que solo guarda la ruta.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td><span class="id">R4</span> Evaluación</td><td><b>Coberturas y planes</b></td><td>Consulta el límite de la cobertura y descuenta lo reservado y lo pagado del saldo disponible.</td><td>El siniestro guarda la cobertura afectada. El flujo general no consulta ni consume su saldo.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td><span class="id">R4</span> Evaluación</td><td><b>Proveedores de servicio</b></td><td>La autorización identifica la clínica o el taller y su tarifa negociada.</td><td>La autorización enlaza al proveedor. La tarifa negociada se aplica en el circuito de salud.</td><td><span class="pill ok">Existe</span></td></tr>
+    <tr><td><span class="id">R5</span> Reserva</td><td><b>Contabilidad</b></td><td>Cada aumento, ajuste o liberación publica <code>claim.reserved</code> y genera el asiento de variación de reservas por ramo.</td><td>El movimiento y su evento se guardan en la misma transacción. Si falta compañía o moneda, se registra en el log y no hay asiento.</td><td><span class="pill ok">Existe</span></td></tr>
+    <tr><td><span class="id">R5</span> Reserva</td><td><b>Reaseguro</b></td><td>Un siniestro de una póliza cedida abre el siniestro de reaseguro con la pérdida bruta y la cedida, y entra al borderó del contrato.</td><td>Existe la tabla enlazada al siniestro y el borderó la lee. Nada la crea a partir del siniestro.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td><span class="id">R6</span> Pago</td><td><b>Contabilidad</b></td><td>Cada pago publica <code>claim.paid</code> con beneficiario, bruto, deducible, neto, moneda y referencia.</td><td>Pago y evento se guardan juntos, con la fecha contable del día de pago.</td><td><span class="pill ok">Existe</span></td></tr>
+    <tr><td><span class="id">R6</span> Pago</td><td><b>Tesorería y caja</b></td><td>La orden de pago genera un egreso en tesorería contra una cuenta bancaria o caja, y el pago efectivo se concilia con el banco.</td><td>Tesorería prevé la categoría pago de siniestro y el origen siniestro en su modelo. Ningún código crea ese egreso.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td><span class="id">R6</span> Pago</td><td><b>Tasas de cambio</b></td><td>Un pago en moneda distinta toma la tasa oficial de la fecha y guarda el equivalente.</td><td>Siniestros no consulta tasas de cambio.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td><span class="id">R6</span> Pago</td><td><b>Fondos administrados</b></td><td>Si paga un fondo administrado, el siniestro se carga al fondo con <code>fund.movement</code> y no se contabiliza como siniestro de la aseguradora.</td><td>El alta de salud registra la transacción del fondo y actualiza los acumulados del afiliado. Esos pasos van después de guardar el siniestro y, si fallan, queda una conciliación manual.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td><span class="id">R6</span> Pago</td><td><b>Reaseguro</b></td><td>El pago actualiza lo pagado cedido y la cuenta corriente del reasegurador.</td><td>No hay enlace desde el pago.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td><span class="id">R7</span> Rechazo</td><td><b>Contabilidad</b></td><td>El rechazo libera la reserva y publica la disminución.</td><td>Rechazar, cerrar o cancelar libera la reserva con su evento.</td><td><span class="pill ok">Existe</span></td></tr>
+    <tr><td><span class="id">R9</span> Recuperaciones</td><td><b>Contabilidad</b></td><td>Registro, cobro y anulación publican sus eventos. El ingreso se reconoce al cobrar.</td><td>Los tres eventos existen, con sus cuentas de recuperos por cobrar, por realizar e ingreso.</td><td><span class="pill ok">Existe</span></td></tr>
+    <tr><td><span class="id">R9</span> Recuperaciones</td><td><b>Tesorería y caja</b></td><td>El cobro de un salvamento o subrogación entra como ingreso de tesorería.</td><td>El cobro solo guarda monto, fecha y referencia.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td>Fianzas</td><td><b>Contabilidad</b></td><td>La decisión y el pago de un reclamo de fianza generan su asiento, igual que un siniestro.</td><td>La emisión y la liberación de la fianza publican evento. La decisión del reclamo solo cambia el estado.</td><td><span class="pill miss">Falta</span></td></tr>
+    </tbody></table></div>
+  <p class="muted read">Sin relación directa: el pago de un siniestro no modifica comisiones del intermediario. Si el producto prevé bonos por siniestralidad, esa lectura corresponde al ciclo de comisiones.</p>
+</section>
+
+<section id="encaje">
+  <h2>Encaje con la plataforma</h2>
+  <p class="read">Qué pide el funcionamiento objetivo frente a lo que ya existe en <code>apps/backend/src/modules</code>.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Regla</th><th>Requisito</th><th>Hoy en el repositorio</th><th>Estado</th></tr></thead>
+    <tbody>
+    <tr><td><span class="id">R1</span></td><td>Folio y acuse por cualquier canal</td><td>El alta manual genera folio. El chatbot guarda la conversación y no crea el reclamo.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td><span class="id">R2</span></td><td>Cobertura vigente al día del hecho</td><td>Valida la fecha del hecho contra la vigencia, pero exige póliza activa hoy y asocia la última renovación.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td><span class="id">R3</span></td><td>Recaudos custodiados y expediente completo</td><td>Existe el estado de espera documental. El documento se registra con nombre y ruta, sin recibir el archivo. No hay hito de expediente completo.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td><span class="id">R4</span></td><td>Facultades y límites por cobertura</td><td>La autorización genera código y vigencia. No hay facultades por monto ni límites por cobertura en el flujo general.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td><span class="id">R5</span></td><td>Reserva con evento contable</td><td>Movimientos, saldo y liberación automática con evento. La reserva inicial no se constituye sola.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td><span class="id">R6</span></td><td>Controles de pago</td><td>Estado, neto contra bruto, acumulado contra aprobado y evento contable en la misma transacción.</td><td><span class="pill ok">Existe</span></td></tr>
+    <tr><td><span class="id">R6</span></td><td>Moneda y tasa</td><td>El control de saldo compara importes sin convertir entre monedas.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td><span class="id">R7</span></td><td>Rechazo motivado y notificado en plazo</td><td>El motivo es opcional. No hay decisión escrita, envío ni vencimiento.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td><span class="id">R8</span></td><td>Cierre con saldo explicado</td><td>Se puede cerrar desde pago parcial y la reserva se libera sin pedir explicación.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td><span class="id">R9</span></td><td>Recuperaciones y salvamento</td><td>Registro, cobro y anulación con sus eventos contables.</td><td><span class="pill ok">Existe</span></td></tr>
+    <tr><td><span class="id">R10</span></td><td>Cronología única y atómica</td><td>El cambio de estado y su historial se confirman por separado, y el detalle lee una tabla distinta de la que escribe la transición.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td>Canales</td><td>Importación con las reglas del alta</td><td>Valida cuatro campos e inserta el reclamo directamente.</td><td><span class="pill miss">Falta</span></td></tr>
+    <tr><td>Salud</td><td>Liquidación del fondo de salud</td><td>Calcula tarifa negociada, deducible, copago, coaseguro y límite anual. Falta demostrar aval y factura final.</td><td><span class="pill part">Parcial</span></td></tr>
+    <tr><td>Fianzas</td><td>Decisión total, parcial o rechazo</td><td>Existe el circuito. El motivo de la decisión es opcional.</td><td><span class="pill part">Parcial</span></td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="fases">
+  <h2>Fases</h2>
+  <div class="phase"><div class="tag"><b>FASE 1</b><span>Operaciones y Pólizas</span></div><div><h3>Recepción y cobertura histórica</h3><ul>
+    <li><span class="id">T1</span> Acuse con canal e identidad en el alta (<span class="id">R1</span>)</li>
+    <li><span class="id">T2</span> Resolver la renovación vigente al día del hecho y admitir avisos tardíos para análisis (<span class="id">R2</span>)</li>
+    <li><span class="id">T3</span> Chatbot e importación por el servicio de alta, con control de duplicados</li></ul>
+    <p class="done">Termina cuando un hecho del último día de vigencia, avisado tras renovar, queda con folio, acuse y versión contractual correcta por formulario, lote y bot.</p></div></div>
+  <div class="phase"><div class="tag"><b>FASE 2</b><span>Siniestros y Jurídico</span></div><div><h3>Plazo y decisión escrita</h3><ul>
+    <li><span class="id">T4</span> Hito de expediente completo y cálculo del vencimiento</li>
+    <li><span class="id">T5</span> Motivo obligatorio, decisión escrita y evidencia de envío (<span class="id">R7</span>)</li>
+    <li><span class="id">T6</span> Alertas de vencimiento y enlace de quejas con la unidad de defensa del asegurado</li></ul>
+    <p class="done">Termina cuando un pago, un rechazo total y uno parcial permiten reconstruir vencimiento, fundamento, destinatario, texto y fecha efectiva.</p></div></div>
+  <div class="phase"><div class="tag"><b>FASE 3</b><span>Actuaría y Finanzas</span></div><div><h3>Reserva, moneda y cierre</h3><ul>
+    <li><span class="id">T7</span> Reserva inicial según el método definido (<span class="id">R5</span>)</li>
+    <li><span class="id">T8</span> Moneda compatible o tasa documentada en el pago (<span class="id">R6</span>)</li>
+    <li><span class="id">T9</span> Cierre con saldo explicado y aprobado (<span class="id">R8</span>)</li></ul>
+    <p class="done">Termina cuando el caso de 100 aprobado y 40 pagado, en una y en dos monedas, concilia reserva, pago y recuperación con el mayor.</p></div></div>
+  <div class="phase"><div class="tag"><b>FASE 4</b><span>Ingeniería</span></div><div><h3>Historia y archivos</h3><ul>
+    <li><span class="id">T10</span> Estado e historial en una sola transacción y una sola cronología en el detalle (<span class="id">R10</span>)</li>
+    <li><span class="id">T11</span> Carga y descarga real de recaudos con control de acceso (<span class="id">R3</span>)</li></ul>
+    <p class="done">Termina cuando un fallo en la segunda escritura no deja la decisión a medias y el soporte se recupera desde un expediente autorizado.</p></div></div>
+  <div class="phase"><div class="tag"><b>FASE 5</b><span>Datos y Operaciones</span></div><div><h3>Migración de expedientes heredados</h3><ul>
+    <li><span class="id">T12</span> Inventario por origen y equivalencia de estados (pendiente, reportado, aprobado, autorizado)</li>
+    <li><span class="id">T13</span> Conservar folio, referencias anteriores y archivos</li>
+    <li><span class="id">T14</span> Conciliar expedientes, aprobados, pagados y reservas por compañía, póliza, ramo y moneda</li></ul>
+    <p class="done">Termina cuando los totales conciliados coinciden antes de habilitar la operación.</p></div></div>
+  <div class="phase"><div class="tag"><b>FASE 6</b><span>Finanzas e Ingeniería</span></div><div><h3>Integración con otros ciclos</h3><ul>
+    <li><span class="id">T15</span> Egreso de tesorería por cada orden de pago e ingreso por cada recuperación cobrada</li>
+    <li><span class="id">T16</span> Siniestro de reaseguro automático cuando la póliza tiene cesión</li>
+    <li><span class="id">T17</span> Acuse, faltantes y decisión por notificaciones, ligados al expediente</li>
+    <li><span class="id">T18</span> Recaudos en el servicio de documentos y consumo del saldo de cobertura</li>
+    <li><span class="id">T19</span> Evento contable para la decisión y el pago de reclamos de fianza</li></ul>
+    <p class="done">Termina cuando un pago de siniestro se puede seguir desde el expediente hasta el asiento, el egreso bancario y la cuenta del reasegurador.</p></div></div>
+  <p class="callout read"><strong>Prueba de salida.</strong> Recorrer en un ambiente representativo un reembolso, una carta aval, un daño propio, un reclamo RCV de tercero y una fianza parcial. Cada recorrido adjunta acuse, cobertura aplicable, recaudos, cálculo, decisión y evidencia de pago o rechazo, y registra quién autorizó la salida por ramo.</p>
+</section>
+
+<section id="decisiones">
+  <h2>Decisiones abiertas</h2>
+  <div class="tw"><table>
+    <thead><tr><th>ID</th><th>Decisión</th><th>Quién decide</th><th>Bloquea</th><th>Recomendación</th></tr></thead>
+    <tbody>
+    <tr><td><span class="id">D1</span></td><td><b>Hecho que inicia los 20 días por producto</b><small>Último recaudo o informe de ajuste.</small></td><td>Jurídico y Siniestros</td><td><span class="id">T4</span></td><td>Informe de ajuste donde hay peritaje; último recaudo en el resto.</td></tr>
+    <tr><td><span class="id">D2</span></td><td><b>Anticipación de la alerta y a quién se escala</b></td><td>Siniestros</td><td><span class="id">T6</span></td><td>Alerta a 5 días al analista y a 2 días a su supervisor.</td></tr>
+    <tr><td><span class="id">D3</span></td><td><b>Lista de recaudos por producto y solicitante</b></td><td>Operaciones</td><td><span class="id">T11</span></td><td>Empezar con salud, automóvil y fianzas, que cubren la prueba de salida.</td></tr>
+    <tr><td><span class="id">D4</span></td><td><b>Facultades de autorización por monto</b></td><td>Siniestros</td><td><span class="id">R4</span></td><td>Probar valores debajo, en y encima de cada umbral antes de activarlas.</td></tr>
+    <tr><td><span class="id">D5</span></td><td><b>Método de reserva</b><small>Hecho que la origina, ajustes y liberación.</small></td><td>Actuaría</td><td><span class="id">T7</span></td><td>Contrastar por entidad y producto con la Providencia SAA-01-0485.</td></tr>
+    <tr><td><span class="id">D6</span></td><td><b>Moneda de pago y tasa aplicable</b></td><td>Finanzas</td><td><span class="id">T8</span></td><td>Exigir la moneda del reclamo salvo tasa, fecha y origen documentados.</td></tr>
+    <tr><td><span class="id">D7</span></td><td><b>Medio de notificación de la decisión</b><small>Qué cuenta como entrega escrita.</small></td><td>Jurídico</td><td><span class="id">T5</span></td><td>Correo con constancia de envío como mínimo, y registro de la fecha efectiva.</td></tr>
+    <tr><td><span class="id">D8</span></td><td><b>Quién aprueba un cierre con saldo pendiente</b></td><td>Siniestros y Finanzas</td><td><span class="id">T9</span></td><td>Supervisor distinto del analista que tramitó el pago.</td></tr>
+    <tr><td><span class="id">D9</span></td><td><b>Equivalencia de estados heredados</b></td><td>Datos y Operaciones</td><td><span class="id">T12</span></td><td>Clasificar por significado y origen, no por nombre del estado.</td></tr>
+    <tr><td><span class="id">D10</span></td><td><b>Por dónde sale el dinero de un siniestro</b><small>Tesorería, caja o solo referencia bancaria externa.</small></td><td>Finanzas y Tesorería</td><td><span class="id">T15</span></td><td>Egreso de tesorería contra cuenta bancaria. La caja queda para cobros de prima.</td></tr>
+    <tr><td><span class="id">D11</span></td><td><b>Prima al día como condición de cobertura</b></td><td>Jurídico y Cobranza</td><td><span class="id">R2</span></td><td>Mostrar el estado de cobranza al analista sin bloquear el aviso.</td></tr>
+    <tr><td><span class="id">D12</span></td><td><b>Aviso al reasegurador</b><small>Desde qué monto y en qué momento.</small></td><td>Reaseguro</td><td><span class="id">T16</span></td><td>Abrirlo al constituir la reserva, según el contrato de cada cesión.</td></tr>
+    </tbody></table></div>
+</section>
+
+<footer>Basado en el informe «Reclamos y siniestros en Neo» (corte del 4 de diciembre de 2026), la lectura del código de neo-insurtech-v3 y el texto del artículo 123 en la Gaceta Oficial 6.770. Las reglas, fases y recomendaciones son propuesta técnica para validación de Operaciones, Siniestros, Actuaría, Finanzas y Jurídico. Los condicionados de cada aseguradora no se revisaron aquí y prevalecen sobre los ejemplos.</footer>
+</main>
+<script>
+(function(){
+  var input=document.getElementById('fecha-completo'),v=document.getElementById('vence'),a=document.getElementById('alerta');
+  function fmt(d){return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear();}
+  function calc(){
+    var p=(input.value||'').split('-');
+    if(p.length!==3){v.textContent='Sin fecha';a.textContent='Sin fecha';return;}
+    var base=Date.UTC(+p[0],+p[1]-1,+p[2]),day=86400000;
+    v.textContent=fmt(new Date(base+20*day));
+    a.textContent=fmt(new Date(base+15*day));
+  }
+  input.addEventListener('input',calc);calc();
+})();
+</script>
+</body>
+</html>
