@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de pagos de Neo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column of reference sections; the phone number is the hero object, the two catalogs are scannable tables. */
+:root {
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --ink: #16222e;
+  --muted: #5a6b7b;
+  --line: #d5dce3;
+  --avila: #0b6b8f;
+  --avila-soft: #dceef5;
+  --r4: #a8501a;
+  --r4-soft: #f8e6d8;
+  --ok: #1d7a4c;
+  --ok-soft: #dcf1e5;
+  --no: #b3261e;
+  --no-soft: #fbe3e1;
+  --wait: #8a6400;
+  --wait-soft: #f8edc9;
+  --code-bg: #e9edf1;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #10171e; --surface: #18222c; --ink: #e6ecf1; --muted: #9aaab8; --line: #2c3a47;
+    --avila: #6cc3e2; --avila-soft: #143645; --r4: #f0a06a; --r4-soft: #43281a;
+    --ok: #6fd3a0; --ok-soft: #173a2a; --no: #f2958e; --no-soft: #47201d;
+    --wait: #e6c35a; --wait-soft: #3d3212; --code-bg: #212d38;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10171e; --surface: #18222c; --ink: #e6ecf1; --muted: #9aaab8; --line: #2c3a47;
+  --avila: #6cc3e2; --avila-soft: #143645; --r4: #f0a06a; --r4-soft: #43281a;
+  --ok: #6fd3a0; --ok-soft: #173a2a; --no: #f2958e; --no-soft: #47201d;
+  --wait: #e6c35a; --wait-soft: #3d3212; --code-bg: #212d38;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+main { max-width: 960px; margin: 0 auto; padding: 40px 20px 72px; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.lead { font-size: 1.1rem; color: var(--muted); margin-top: 10px; }
+section { display: flex; flex-direction: column; gap: 16px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+code { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+.muted { color: var(--muted); }
+
+/* how it connects */
+.flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; }
+.node { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.node strong { font-size: 1.02rem; }
+.node small { color: var(--muted); font-size: 0.88rem; }
+.wires { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 250px; }
+.wire { font-size: 0.82rem; border-radius: 6px; padding: 7px 10px; display: flex; gap: 8px; align-items: baseline; }
+.wire b { font-family: var(--font-mono); font-weight: 600; white-space: nowrap; }
+.wire.a { background: var(--avila-soft); color: var(--avila); }
+.wire.r { background: var(--r4-soft); color: var(--r4); }
+@media (max-width: 760px) { .flow { grid-template-columns: 1fr; } .wires { min-width: 0; } }
+
+/* phone anatomy */
+.anatomy { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px 20px; display: flex; flex-direction: column; gap: 18px; }
+.digits { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-weight: 600; font-size: clamp(1.5rem, 6vw, 2.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.seg { display: flex; flex-direction: column; gap: 8px; }
+.seg span { padding: 10px 12px; border-radius: 8px; letter-spacing: 0.06em; }
+.seg em { font-family: var(--font-body); font-style: normal; font-weight: 500; font-size: 0.8rem; color: var(--muted); letter-spacing: 0; }
+.seg.fixed span { background: var(--code-bg); color: var(--muted); }
+.seg.cc span { background: var(--avila-soft); color: var(--avila); outline: 2px solid var(--avila); }
+.seg.nn span { background: var(--r4-soft); color: var(--r4); }
+.rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
+
+/* catalogs */
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 0.93rem; }
+th, td { text-align: left; padding: 11px 14px; vertical-align: top; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; background: var(--bg); }
+td.cc { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.avila td.cc { color: var(--avila); }
+.r4 td.cc { color: var(--r4); }
+td.name { font-weight: 600; min-width: 170px; }
+.phone { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9rem; white-space: nowrap; background: var(--code-bg); color: var(--ink); border: 1px solid transparent; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.phone:hover { border-color: var(--muted); }
+.phone:focus-visible, .phone.copied { outline: 2px solid var(--avila); outline-offset: 1px; }
+.pill { display: inline-block; font-size: 0.76rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.no { background: var(--no-soft); color: var(--no); }
+.pill.wait { background: var(--wait-soft); color: var(--wait); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.88rem; color: var(--muted); align-items: center; }
+
+pre { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.5; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.card p { font-size: 0.94rem; }
+.big { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.note { border-left: 4px solid var(--wait); background: var(--wait-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; }
+.note p { max-width: 72ch; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity .15s; }
+#toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Simulador de pagos de Neo</h1>
+  <p class="lead">En el ambiente de pruebas, el simulador responde como ÁvilaPay y como R4. Neo sigue su recorrido normal: verifica el pago, emite, registra en caja y contabiliza. El teléfono que escribes decide qué responde el proveedor.</p>
+</header>
+
+<section>
+  <h2>Cómo se conecta</h2>
+  <p>Neo no cambia. En dev, las dos direcciones de proveedor apuntan al simulador en lugar de a los servicios reales. No hay pantallas, botones ni rutas nuevas en la aplicación.</p>
+  <div class="flow">
+    <div class="node">
+      <strong>Neo (backend de dev)</strong>
+      <small>Onboarding, suscripción, pagos, caja y contabilidad con sus reglas actuales.</small>
+    </div>
+    <div class="wires">
+      <div class="wire a"><b>POST →</b><span>crear sesión ÁvilaPay</span></div>
+      <div class="wire a"><b>GET →</b><span>consultar estado de la sesión</span></div>
+      <div class="wire a"><b>← POST</b><span>webhook firmado</span></div>
+      <div class="wire r"><b>GET →</b><span>buscar pago móvil R4 por teléfono y monto</span></div>
+    </div>
+    <div class="node">
+      <strong>neo-payment-simulator</strong>
+      <small>Un proceso en Python con SQLite, en la red privada de dev. Lee el teléfono, elige el escenario y responde con el formato del proveedor.</small>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>El teléfono es el código de prueba</h2>
+  <div class="anatomy">
+    <div class="digits" aria-label="Formato 0414000 CC NN">
+      <div class="seg fixed"><span>0414000</span><em>Prefijo fijo de pruebas</em></div>
+      <div class="seg cc"><span>CC</span><em>Escenario (01 a 27)</em></div>
+      <div class="seg nn"><span>NN</span><em>Operador o intento (00 a 99)</em></div>
+    </div>
+    <ul class="rules">
+      <li>En <strong>ÁvilaPay</strong> se escribe en el teléfono del cliente. En <strong>pago móvil R4</strong>, en el teléfono emisor.</li>
+      <li>También se acepta con prefijo internacional: <code>+58 414 000 21 01</code>.</li>
+      <li><strong>NN</strong> separa pruebas simultáneas: dos personas que prueban el mismo escenario usan NN distintos.</li>
+      <li>Cualquier teléfono fuera de este formato es rechazado por el simulador y el pago no se confirma.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Teléfonos de ÁvilaPay</h2>
+  <p>Los ejemplos usan NN = 01. Toca un número para copiarlo.</p>
+  <div class="legend">
+    <span><span class="pill ok">Cobra</span> debe quedar un solo cobro</span>
+    <span><span class="pill no">No cobra</span> no debe registrarse dinero</span>
+    <span><span class="pill wait">Revisión</span> queda para conciliar</span>
+  </div>
+  <div class="tablewrap avila">
+    <table>
+      <thead><tr><th>CC</th><th>Teléfono</th><th>Escenario</th><th>Qué responde el simulador</th><th>Resultado</th></tr></thead>
+      <tbody id="avila"></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Teléfonos de pago móvil R4</h2>
+  <p>R4 busca por teléfono emisor y monto en bolívares, y devuelve la referencia bancaria. Selecciona Pago móvil e ingresa el número como teléfono del emisor. En dev.neoinsurtech.com los escenarios 23, 24 y 25 ya están cargados por 100,00 Bs.</p>
+  <div class="tablewrap r4">
+    <table>
+      <thead><tr><th>CC</th><th>Teléfono</th><th>Escenario</th><th>Qué responde el simulador</th><th>Resultado</th></tr></thead>
+      <tbody id="r4"></tbody>
+    </table>
+  </div>
+  <h3>Cargar una transferencia</h3>
+  <p>Para otro monto, o para repetir la espera del 23, se carga dentro del contenedor con teléfono, monto en Bs y referencia. Cada par de teléfono y monto conserva su referencia hasta que se vuelva a cargar.</p>
+  <pre>docker exec neo-payment-simulator python simulator.py --seed 04140002301 100.00 QA-REF-0001</pre>
+  <p class="muted">Para el escenario 24 con otro monto, carga la misma referencia en dos teléfonos distintos: el primer pago la usa y el segundo debe quedar sin confirmar.</p>
+</section>
+
+<section>
+  <h2>Tiempos</h2>
+  <div class="cols">
+    <div class="card"><span class="big">5 s</span><p>Los escenarios con espera cambian de estado a los 5 segundos de crear la sesión o de cargar la transferencia.</p></div>
+    <div class="card"><span class="big">2,5 s</span><p>Plazo de la sesión en los escenarios tardíos (06 y 16). El pago llega a los 5 s, ya vencido.</p></div>
+    <div class="card"><span class="big">10 intentos</span><p>Un webhook que Neo no acepta se reintenta hasta diez veces, con esperas crecientes. La cola sobrevive a un reinicio.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Cómo probar cada cosa</h2>
+  <div class="cols">
+    <div class="card"><h3>Webhook sin navegador</h3><p>Usa 07 y cierra la página al crear la sesión. La emisión debe completarse igual cuando llegue la notificación.</p></div>
+    <div class="card"><h3>Reembolso y anulación</h3><p>Aprueba un pago con 01 o 21 y usa después la operación de reembolso o anulación que ya existe en Neo.</p></div>
+    <div class="card"><h3>Caja y contabilidad</h3><p>Tras un cobro aprobado, revisa en Neo el pago, la cuota aplicada, el movimiento de caja y el asiento. Repite con 08 para confirmar que hay uno solo.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Configuración en dev</h2>
+  <p>Solo en el backend de dev. Después de cambiar las variables hay que recrear el contenedor del backend, no basta con reiniciarlo.</p>
+  <pre>AVILAPAY_CHECKOUT_URL=http://neo-payment-simulator:8080
+R4_CHECK_PAYMENT_URL=http://neo-payment-simulator:8080/api/mi_banco/check_payment/</pre>
+  <ul class="rules">
+    <li>El simulador recibe <code>QA_ORIGIN</code>, <code>QA_API_KEY</code> y <code>QA_WEBHOOK_SECRET</code>, exclusivos del ambiente y de al menos 24 caracteres.</li>
+    <li>Los comercios con dirección de checkout o secreto propios necesitan su propia instancia, con <code>QA_MERCHANT_SLUG</code>.</li>
+    <li>Con <code>QA_PROVIDERS=r4</code> solo se atiende la consulta R4.</li>
+    <li>El simulador solo envía webhooks a su origen de QA y solo acepta retornos hacia el onboarding de ese origen.</li>
+  </ul>
+  <div class="note"><p><strong>Lo que no simula:</strong> las aseguradoras. Un onboarding con pago simulado sigue intentando emitir en la aseguradora configurada, así que esa integración debe apuntar a su propio ambiente de pruebas.</p></div>
+</section>
+
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const AVILA = [
+  ["01","Pagado por consulta","La consulta devuelve pagado de inmediato. No envía webhook.","ok","Cobra"],
+  ["02","Pendiente","La consulta devuelve pendiente siempre, hasta que la sesión vence.","no","No cobra"],
+  ["03","Pendiente y después pagado","Pendiente durante 5 s; después, pagado.","ok","Cobra"],
+  ["04","Rechazado por consulta","La consulta devuelve rechazado.","no","No cobra"],
+  ["05","Vencido por consulta","La consulta devuelve vencido.","no","No cobra"],
+  ["06","Aprobación tardía","La sesión vence a los 2,5 s y el pago aparece a los 5 s.","wait","Revisión"],
+  ["07","Webhook payment.completed","Envía la notificación firmada a los 5 s.","ok","Cobra"],
+  ["08","Evento duplicado","Envía dos veces el mismo payment.completed.","ok","Cobra una vez"],
+  ["09","Completado y después fallido","Envía payment.completed y luego payment.failed.","ok","Cobra, no se revierte"],
+  ["10","Webhook payment.succeeded","Envía payment.succeeded; la consulta también confirma.","ok","Cobra"],
+  ["11","Firma inválida","Envía payment.completed con firma incorrecta. La consulta sigue pendiente.","no","No cobra"],
+  ["12","Evento desconocido","Envía un evento que Neo no reconoce. La consulta sigue pendiente.","no","No cobra"],
+  ["13","Error al crear sesión","Responde con error al crear la sesión.","no","No cobra"],
+  ["14","Consulta falla y se recupera","La consulta falla durante 5 s; después devuelve pagado.","ok","Cobra al reintentar"],
+  ["15","JSON inválido","La consulta devuelve contenido ilegible.","no","No cobra"],
+  ["16","Tardía con importe distinto","Pago tardío y por un importe que no coincide.","wait","Revisión, no conciliable"],
+  ["17","Rechazo por webhook","Envía payment.failed a los 5 s.","no","No cobra"],
+  ["18","Vencimiento por webhook","Envía payment.expired a los 5 s.","no","No cobra"]
+];
+const R4 = [
+  ["21","Aprobado, monto variable","Acepta el importe en Bs que calcule Neo, céntimos incluidos. Para otro cobro por el mismo monto, cambia los dos últimos dígitos (00 a 99).","ok","Cobra"],
+  ["22","Sin coincidencia","Devuelve una lista vacía.","no","No cobra"],
+  ["23","Confirmación demorada","Aparece 5 s después de cargar la transferencia. Vuelve a cargarla para repetir la espera.","ok","Cobra al reintentar"],
+  ["24","Referencia duplicada","04140002401 y 04140002402 comparten referencia. Completa el primer cobro con el terminado en 01 e intenta el segundo con el terminado en 02.","no","El segundo no cobra"],
+  ["25","Sin referencia","Devuelve la operación sembrada sin su referencia.","no","No cobra"],
+  ["26","Error del proveedor","Responde con error HTTP.","no","No cobra"],
+  ["27","JSON inválido","Devuelve contenido ilegible.","no","No cobra"]
+];
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function rows(list){
+  return list.map(([cc,name,what,kind,label])=>{
+    const phone="0414000"+cc+"01";
+    return `<tr><td class="cc">${cc}</td><td><button type="button" class="phone" data-phone="${phone}" title="Copiar">${phone}</button></td><td class="name">${esc(name)}</td><td>${esc(what)}</td><td><span class="pill ${kind}">${esc(label)}</span></td></tr>`;
+  }).join("");
+}
+document.getElementById("avila").innerHTML=rows(AVILA);
+document.getElementById("r4").innerHTML=rows(R4);
+const toast=document.getElementById("toast");let timer;
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".phone");if(!b)return;
+  const done=ok=>{toast.textContent=ok?"Copiado: "+b.dataset.phone:"No se pudo copiar. Selecciona el número a mano.";toast.classList.add("on");clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove("on"),1600);};
+  try{navigator.clipboard.writeText(b.dataset.phone).then(()=>done(true),()=>done(false));}catch(_){done(false);}
+});
+</script>
+</body>
+</html>
