@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan paralelo de siniestros</title>
+<meta name="claude:search" content="Plan de trabajo que reparte por zonas de código el módulo de reclamos y siniestros de Neo entre un equipo pequeño que avanza en paralelo. Muestra un carril por persona con sus tareas en cuatro olas, el catálogo completo de tareas, reglas de ramas y migraciones, contratos a fijar el primer día y decisiones abiertas con su valor por defecto. Parecido a un tablero de reparto o un diagrama de carriles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a planning document for a dev team, scanned before a kickoff
+   IDEA a survey map legend: lanes as territories, each person owns a land, magenta route marks the critical path
+   PICTURE swimlane board, one lane per person, four waves across, task chips coloured by code zone, toggle 2/3 people
+   COLOUR sea #bfe3ee field, land #fbfbf2, contour brown #a8551b, ink #13242e, route magenta #d6127e
+   TYPE Overpass 800 titles + Overpass text
+   LAYOUT title and conclusion across the top, board full width beneath; phone: lanes stack, waves become rows */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mute:light-dark(#4c5d66,#9fb2ba);--sea:light-dark(#bfe3ee,#123341);--line:light-dark(#d9d6c4,#24414e);--card:light-dark(#ffffff,#102835);--route:light-dark(#d6127e,#ff5cae);--brown:light-dark(#a8551b,#e09a62);--z1:light-dark(#1d6f8c,#5cc3e6);--z2:light-dark(#a8551b,#e09a62);--z3:light-dark(#3f7d3a,#86cf7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sea)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;max-width:62ch}
+.toc{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:18px;font-size:15px}
+.toc a{color:var(--ink);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:0 20px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--route);outline-offset:-3px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.board{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.board>div{padding:12px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.board .hd{border-top:0;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--sea) 45%,var(--card))}
+.board .who{border-left:0;font-weight:800}
+.board .who small{display:block;font-weight:400;color:var(--mute);font-size:13px;line-height:1.35;margin-top:4px}
+.board .wl{display:none}
+.chip{display:block;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:6px;padding:7px 9px;margin-bottom:8px;font-size:14px;line-height:1.35}
+.chip b{display:block;font-size:15px}
+.chip .dep{display:block;color:var(--route);font-weight:600;font-size:13px;margin-top:3px}
+.chip.crit{box-shadow:inset 0 0 0 2px var(--route)}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h3{margin-top:0}
+ul,ol{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:14px;background:color-mix(in srgb,var(--sea) 45%,var(--card))}
+td.id{font-weight:800;white-space:nowrap}
+.tag{display:inline-block;white-space:nowrap;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;color:#fff;background:var(--c)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin:6px 0 14px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.flow span.k{border:2px dashed var(--route)}
+.sea{background:var(--sea)}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.board .hd{display:none}.board>div{border-left:0}.board .who{background:var(--ink);color:var(--bg)}.board .who small{color:inherit;opacity:.8}.board .wl{display:block;font-size:13px;font-weight:800;color:var(--mute);margin-bottom:6px}.board .empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Siniestros de Neo: reparto del trabajo por zonas</h1>
+<p class="lead">El trabajo se reparte por <strong>zona del código</strong>, no por fase: cada zona tiene un solo dueño. La tarea T10, que unifica el cambio de estado y su historial, va primero porque casi todo lo demás pasa por ella, y el primer día se fijan cuatro contratos para que cada persona avance contra ellos sin esperar a las demás.</p>
+<nav class="toc"><a href="#tablero">Tablero</a><a href="#contexto">Contexto</a><a href="#zonas">Zonas</a><a href="#reglas">Reglas</a><a href="#contratos">Contratos</a><a href="#tareas">Tareas</a><a href="#contacto">Puntos de contacto</a><a href="#decisiones">Decisiones</a><a href="#cierre">Cierre</a></nav>
+</div></header>
+
+<section class="band" id="tablero"><div class="wrap">
+<div class="bar">
+<div class="seg" role="group" aria-label="Tamaño del equipo"><button id="b2" type="button" aria-pressed="true">Equipo de 2</button><button id="b3" type="button" aria-pressed="false">Equipo de 3</button></div>
+<div class="key"><span><i style="background:var(--z1)"></i>Núcleo del expediente</span><span><i style="background:var(--z2)"></i>Dinero</span><span><i style="background:var(--z3)"></i>Canales, archivos y datos</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--route)"></i>Ruta crítica</span></div>
+</div>
+<div class="board" id="board"></div>
+<p class="note" id="boardnote"></p>
+</div></section>
+
+<section class="band sea" id="contexto"><div class="wrap grid2">
+<div>
+<h2>Qué se está construyendo</h2>
+<p>Neo es la plataforma de una aseguradora que opera en Venezuela. El módulo de siniestros (en <code>apps/backend/src/modules</code>) ya controla bien el dinero: pagos, reservas y recuperaciones con su evento contable. Lo que falta es el <strong>expediente</strong> alrededor del dinero: poder demostrar en cualquier momento qué se recibió, qué decidió la aseguradora, con qué documentos, por qué monto y dentro de qué plazo.</p>
+<p>El plazo es legal: el artículo 123 de la Ley de la Actividad Aseguradora obliga a pagar, o a notificar por escrito un rechazo motivado, en un máximo de <strong>20 días continuos</strong> desde el último recaudo o el informe de ajuste. Hoy no existe el hito de «expediente completo» que arranca ese cómputo.</p>
+<p>Las reglas valen igual para los tres canales de entrada: formulario interno, chatbot e importación por lote. Los tres deben pasar por el mismo servicio de alta.</p>
+</div>
+<div>
+<h3>Ciclo de estados del expediente</h3>
+<div class="flow"><span>Recibido</span>→<span>En revisión</span>→<span>Pendiente de recaudos</span>→<span class="k">Expediente completo</span>→<span>Pendiente de autorización</span>→<span>Autorizado</span>→<span>En pago</span>→<span>Pagado</span>→<span>Cerrado</span></div>
+<p class="note" style="margin-top:0">Desde revisión o completo puede ir a <strong>Rechazado</strong> (total o parcial). <strong>Cancelado</strong> solo antes de autorizar. El borde punteado es el hito que hoy falta.</p>
+<h3>Reglas por etapa</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Regla</th><th>Etapa</th><th>Qué exige</th></tr></thead><tbody id="rules"></tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="zonas"><div class="wrap">
+<h2>Tres zonas, un dueño cada una</h2>
+<p>Una zona es el conjunto de archivos que solo su dueño edita. Los demás la usan a través de su servicio o de sus eventos. Con dos personas, la persona A se queda con el núcleo y con los canales; con tres, los canales pasan a C.</p>
+<div class="cols3" id="zonelist"></div>
+</div></section>
+
+<section class="band sea" id="reglas"><div class="wrap grid2">
+<div>
+<h2>Cómo se trabaja cada día</h2>
+<ol>
+<li><strong>Solo el dueño edita su zona.</strong> Si necesitas algo de otra zona, pides la función o el evento a su dueño, o lo dejas acordado como contrato.</li>
+<li><strong>Una rama corta por tarea</strong>, con nombre <code>T4-expediente-completo</code>. Vive como máximo dos o tres días.</li>
+<li><strong>PR pequeños</strong>, revisados por otra persona del equipo antes de integrarse.</li>
+<li><strong>Rebase diario</strong> contra la rama principal, antes de empezar a trabajar.</li>
+<li><strong>Cada ola termina integrada</strong>: todo en la principal y las pruebas en verde antes de empezar la siguiente.</li>
+</ol>
+</div>
+<div>
+<h2>Archivos que todos tocan</h2>
+<p>La lista de estados, el esquema y sus migraciones, el catálogo de eventos contables y el registro de rutas no tienen dueño único. Para ellos:</p>
+<ul>
+<li>Cambios en <strong>PR mínimo y separado</strong>, solo con ese archivo, que se integra el mismo día.</li>
+<li><strong>Una migración por tarea</strong>, siempre aditiva: columnas y tablas nuevas. No se renombra ni se borra nada mientras haya ramas abiertas.</li>
+<li>Los estados y eventos nuevos se <strong>añaden al final</strong> de su lista, nunca se reordenan.</li>
+<li>Avisar en el canal del equipo antes de abrir uno de estos PR.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="contratos"><div class="wrap">
+<h2>Cuatro contratos que se fijan el primer día</h2>
+<p>Medio día de trabajo conjunto antes de programar. Se escriben las firmas (entradas, salidas, errores) y se dejan sustitutos que devuelven datos fijos, para que nadie se bloquee esperando la implementación real.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Contrato</th><th>Lo implementa</th><th>Lo usan</th><th>Qué fija</th></tr></thead><tbody id="contracts"></tbody></table></div>
+</div></section>
+
+<section class="band sea" id="tareas"><div class="wrap">
+<h2>Las 19 tareas y quién hace cada una</h2>
+<p>T18 se parte en dos porque toca dos zonas distintas. La columna «Espera» indica qué debe estar integrado antes; las decisiones abiertas (D) no bloquean, porque se implementa su valor por defecto.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Tarea</th><th>Qué hace</th><th>Zona</th><th>2 personas</th><th>3 personas</th><th>Espera</th></tr></thead><tbody id="tasks"></tbody></table></div>
+</div></section>
+
+<section class="band" id="contacto"><div class="wrap">
+<h2 id="ctitle">Dónde se cruzan los carriles</h2>
+<p>Cada cruce tiene una forma acordada de resolverse sin editar la zona ajena.</p>
+<div class="cols3" id="contacts"></div>
+</div></section>
+
+<section class="band sea" id="decisiones"><div class="wrap">
+<h2>Decisiones abiertas: se programa el valor por defecto</h2>
+<p>Ninguna detiene el trabajo. Cada una se implementa como un parámetro con el valor recomendado; cuando el área responsable decida, solo cambia la configuración.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Decisión</th><th>Decide</th><th>Valor por defecto</th><th>Afecta a</th><th>Seguimiento</th></tr></thead><tbody id="decs"></tbody></table></div>
+</div></section>
+
+<section class="band" id="cierre"><div class="wrap grid2">
+<div>
+<h2>Cierre conjunto: la prueba de salida</h2>
+<p>Al terminar la ola 4, todo el equipo recorre en un ambiente representativo cinco casos de punta a punta:</p>
+<ol><li>Un reembolso de salud.</li><li>Una carta aval de salud.</li><li>Un daño propio de automóvil.</li><li>Un reclamo de responsabilidad civil de un tercero.</li><li>Una fianza con decisión parcial.</li></ol>
+<p>Cada recorrido debe dejar en el expediente el acuse, la cobertura aplicable, los recaudos, el cálculo, la decisión y la evidencia de pago o de rechazo.</p>
+</div>
+<div>
+<h2>Cómo se sabe que cada ola terminó</h2>
+<ul id="waveend"></ul>
+<p class="note">Las zonas de código se dedujeron de la descripción funcional del módulo, no de una lectura de las carpetas del repositorio. Antes de empezar, conviene ajustar los nombres de archivo de cada zona con lo que hay de verdad en el código.</p>
+</div>
+</div></section>
+
+<script>
+{
+const Z={n:{name:'Núcleo del expediente',c:'var(--z1)'},d:{name:'Dinero',c:'var(--z2)'},e:{name:'Canales, archivos y datos',c:'var(--z3)'}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const rules=[['R1','Aviso','Folio y acuse con fecha, canal e identidad de quien avisa'],['R2','Cobertura al hecho','Póliza y renovación vigentes el día del hecho, aunque el aviso llegue después'],['R3','Recaudos','Archivo custodiado, fecha de cada recaudo y constancia de expediente completo'],['R4','Evaluación','Límites, deducibles y facultad de autorización por monto'],['R5','Reserva','Nace al admitir, se ajusta y se libera, cada movimiento con evento contable'],['R6','Pago','Neto ≤ bruto, acumulado ≤ aprobado, moneda o tasa documentada'],['R7','Rechazo','Motivo obligatorio, decisión escrita y evidencia de envío en plazo'],['R8','Cierre','Explicar la diferencia entre aprobado y pagado antes de liberar'],['R9','Recuperaciones','Salvamento o subrogación ligada al pago original'],['R10','Historial','Estado e historial en una sola transacción y una sola cronología']];
+document.getElementById('rules').innerHTML=rules.map(r=>`<tr><td class="id">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const zones=[['n','Alta del expediente, cobertura al hecho, transición de estado e historial, cálculo del plazo legal, rechazo y decisión escrita.','Persona A'],['d','Reserva, pago, moneda y tasa, cierre con saldo, tesorería, reaseguro, contabilidad de fianzas y consumo del saldo de cobertura.','Persona B'],['e','Chatbot, importación por lote, carga real de recaudos y servicio de documentos, notificaciones, migración de expedientes heredados.','A con 2 personas · C con 3']];
+document.getElementById('zonelist').innerHTML=zones.map(z=>`<div class="panel" style="border-top:5px solid ${Z[z[0]].c}"><h3>${Z[z[0]].name}</h3><p>${z[1]}</p><p style="margin:0"><strong>Dueño:</strong> ${z[2]}</p></div>`).join('');
+const contracts=[['Transición de estado','A (T10)','A, B','Recibe expediente, estado nuevo, motivo y autor; guarda estado e historial en la misma transacción; permite validaciones previas registradas por otras zonas (así B añade la regla de cierre sin editar la transición).'],['Servicio de alta','A (T1, T2)','A, C','Recibe canal, identidad, póliza, fecha del hecho y referencia de origen; devuelve folio o un error por fila; repetir la misma referencia no duplica.'],['notificar(expediente, tipo)','C con 3 personas, A con 2 (T17)','A','Tipos acuse, faltantes y decisión; devuelve la constancia de envío con fecha efectiva.'],['Eventos contables','B','A, B, C','Nombres y campos de claim.reserved, claim.paid, los de recuperación y los nuevos de fianza; se añaden al catálogo, nunca se renombran.']];
+document.getElementById('contracts').innerHTML=contracts.map(c=>`<tr><td><strong>${c[0]}</strong></td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join('');
+// id, short, what, zone, owner2, wave2, owner3, wave3, waits, critical
+const T=[
+['T10','Estado e historial atómicos','Cambio de estado e historial en una sola transacción y una sola cronología en el detalle (R10).','n','A',1,'A',1,'—',1],
+['T1','Acuse en el alta','Acuse con folio, canal e identidad de quien avisa (R1).','n','A',1,'A',1,'—',1],
+['T2','Cobertura al hecho','Resolver la renovación vigente el día del hecho y admitir avisos tardíos para análisis (R2).','n','A',2,'A',2,'T1 · D11',1],
+['T4','Expediente completo','Hito de expediente completo y cálculo del vencimiento de 20 días.','n','A',2,'A',2,'T10 · D1',1],
+['T5','Rechazo escrito','Motivo obligatorio, decisión escrita y evidencia de envío (R7).','n','A',3,'A',3,'T10, T17 · D7',0],
+['T6','Alertas de plazo','Alertas de vencimiento y enlace de quejas con la defensa del asegurado.','n','A',3,'A',3,'T4 · D2',0],
+['T7','Reserva inicial','Constituir la reserva al admitir, según el método de Actuaría (R5).','d','B',1,'B',1,'D5',0],
+['T8','Moneda y tasa','Pago en moneda compatible o con tasa oficial documentada (R6).','d','B',1,'B',1,'D6',0],
+['T9','Cierre con saldo','Explicar y aprobar la diferencia entre aprobado y pagado antes de cerrar (R8).','d','B',2,'B',2,'T10 · D8',0],
+['T15','Tesorería','Egreso de tesorería por cada orden de pago e ingreso por cada recuperación cobrada.','d','B',2,'B',2,'D10',0],
+['T16','Reaseguro','Siniestro de reaseguro automático cuando la póliza tiene cesión.','d','B',3,'B',3,'T7 · D12',0],
+['T19','Fianzas contables','Evento contable para la decisión y el pago de reclamos de fianza.','d','B',3,'B',3,'—',0],
+['T18b','Saldo de cobertura','Consultar el límite de la cobertura y descontar lo reservado y lo pagado.','d','B',3,'B',3,'T7',0],
+['T17','Notificaciones','Acuse, faltantes y decisión por correo o WhatsApp, ligados al expediente.','e','A',3,'C',1,'Contrato',0],
+['T11','Recaudos reales','Carga y descarga real de recaudos con control de acceso (R3).','e','A',4,'C',1,'D3',0],
+['T3','Chatbot y lote','Chatbot e importación por el servicio de alta, con control de duplicados.','e','A',4,'C',2,'T1, T2',1],
+['T18a','Servicio de documentos','Guardar los recaudos en el servicio de documentos de la plataforma, con dueño siniestro.','e','A',4,'C',2,'T11',0],
+['T12','Inventario heredado','Inventario por origen y equivalencia de estados heredados.','e','B',4,'C',3,'D9',0],
+['T13','Conservar folios','Conservar folio, referencias anteriores y archivos de los expedientes heredados.','e','B',4,'C',3,'T3, T11',0],
+['T14','Conciliación','Conciliar expedientes, aprobados, pagados y reservas por compañía, póliza, ramo y moneda.','e','B',4,'C + B',4,'T12, T13, T7',1]];
+const zn=k=>Z[k];
+document.getElementById('tasks').innerHTML=T.map(t=>`<tr><td class="id">${t[0]}</td><td>${t[2]}</td><td><span class="tag" style="--c:${zn(t[3]).c}">${zn(t[3]).name}</span></td><td>${t[4]} · ola ${t[5]}</td><td>${t[6]} · ola ${t[7]}</td><td>${t[8]}</td></tr>`).join('');
+const P={2:{people:[['A','Expediente','Núcleo y canales'],['B','Dinero','Dinero y migración']],note:'Con dos personas, A carga más tareas pero todas en sus propias zonas; B toma la migración en la ola 4 porque ya conoce reservas y pagos, que es lo que se concilia.',
+contacts:[['T9 espera a T10','B solo registra la validación de saldo explicado en el gancho previo de la transición. No edita el servicio de A.'],['T18 se parte en dos','Los documentos (T18a) son de A; el consumo del saldo de cobertura (T18b) es de B.'],['La migración usa el alta de A','T13 importa expedientes llamando al servicio de alta, por eso va en la ola 4, cuando T1, T2 y T3 ya están integrados.']]},
+3:{people:[['A','Núcleo y plazo','Expediente y plazo legal'],['B','Dinero','Reserva, pago y tesorería'],['C','Canales y datos','Bordes y migración']],note:'Con tres personas, C arranca con T11 y T17, que no dependen de nadie, mientras A termina el servicio de alta que C necesita para T3. En la ola 4, A apoya la preparación de la prueba de salida.',
+contacts:[['T5 usa el envío de T17','A programa el rechazo contra la firma de notificar() con un sustituto; cuando C integra T17, solo se quita el sustituto.'],['T3 espera el alta de A','C empieza por T11 y T17; T3 entra en la ola 2, cuando T1 está integrado y T2 en curso con la firma ya fija.'],['T14 concilia tablas de B','C escribe la conciliación; B revisa y corrige del lado de reservas y pagos, que es su zona.']]}};
+const waveEnd=['Ola 1: un cambio de estado que falla en la segunda escritura no deja el expediente a medias; la reserva inicial y el control de moneda pasan sus pruebas.','Ola 2: un hecho del último día de vigencia, avisado tras renovar, queda con folio, acuse y versión contractual correcta, y el vencimiento se calcula solo.','Ola 3: un pago, un rechazo total y uno parcial permiten reconstruir vencimiento, fundamento, destinatario, texto y fecha efectiva.','Ola 4: los totales de los expedientes migrados concilian con el mayor, y un pago se sigue desde el expediente hasta el asiento, el egreso y el reasegurador.'];
+document.getElementById('waveend').innerHTML=waveEnd.map(w=>`<li>${w}</li>`).join('');
+const decs=[['D1','Hecho que inicia los 20 días por producto','Jurídico y Siniestros','Informe de ajuste donde hay peritaje; último recaudo en el resto','T4','A'],['D2','Anticipación de la alerta y a quién se escala','Siniestros','5 días al analista, 2 días a su supervisor','T6','A'],['D3','Lista de recaudos por producto y solicitante','Operaciones','Empezar con salud, automóvil y fianzas','T11','A con 2 · C con 3'],['D4','Facultades de autorización por monto','Siniestros','Probar debajo, en y encima de cada umbral antes de activarlas','R4','B'],['D5','Método de reserva','Actuaría','Contrastar por producto con la Providencia SAA-01-0485-2024','T7','B'],['D6','Moneda de pago y tasa','Finanzas','Moneda del reclamo, salvo tasa, fecha y origen documentados','T8','B'],['D7','Qué cuenta como notificación escrita','Jurídico','Correo con constancia de envío y fecha efectiva','T5','A'],['D8','Quién aprueba un cierre con saldo pendiente','Siniestros y Finanzas','Supervisor distinto del analista que tramitó el pago','T9','B'],['D9','Equivalencia de estados heredados','Datos y Operaciones','Clasificar por significado y origen, no por nombre','T12','B con 2 · C con 3'],['D10','Por dónde sale el dinero','Finanzas y Tesorería','Egreso de tesorería contra cuenta bancaria','T15','B'],['D11','Prima al día como condición de cobertura','Jurídico y Cobranza','Mostrar el estado de cobranza sin bloquear el aviso','T2','A'],['D12','Aviso al reasegurador','Reaseguro','Abrirlo al constituir la reserva, según cada contrato','T16','B']];
+document.getElementById('decs').innerHTML=decs.map(d=>`<tr><td class="id">${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td>${d[4]}</td><td>${d[5]}</td></tr>`).join('');
+const board=document.getElementById('board'),b2=document.getElementById('b2'),b3=document.getElementById('b3');
+function render(n){
+  const p=P[n],oi=n==2?4:6,wi=n==2?5:7;
+  let h='<div class="hd">Persona</div>'+[1,2,3,4].map(w=>`<div class="hd">Ola ${w}</div>`).join('');
+  for(const [id,role,sub] of p.people){
+    h+=`<div class="who">${id} · ${esc(role)}<small>${esc(sub)}</small></div>`;
+    for(const w of [1,2,3,4]){
+      const ts=T.filter(t=>t[oi].split(' + ')[0]===id&&t[wi]===w);
+      let extra='';
+      if(n==3&&id==='A'&&w===4)extra='<span class="chip" style="--c:var(--z1)"><b>Prueba de salida</b>Preparar los cinco recorridos por ramo</span>';
+      if(n==3&&id==='B'&&w===4)extra='<span class="chip" style="--c:var(--z2)"><b>Apoyo a T14</b>Revisar la conciliación de reservas y pagos</span>';
+      const body=ts.map(t=>`<span class="chip${t[9]?' crit':''}" style="--c:${zn(t[3]).c}"><b>${t[0]} ${esc(t[1])}</b>${t[8]!=='—'&&!/^D\d+$/.test(t[8])?`<span class="dep">espera ${esc(t[8].split(' · ')[0])}</span>`:''}</span>`).join('')+extra;
+      h+=`<div class="${body?'':'empty'}"><span class="wl">Ola ${w}</span>${body}</div>`;
+    }
+  }
+  board.innerHTML=h;
+  document.getElementById('boardnote').textContent=p.note+' Los bordes magenta marcan la ruta crítica: si se retrasan, se retrasa todo.';
+  document.getElementById('contacts').innerHTML=p.contacts.map(c=>`<div class="panel"><h3>${esc(c[0])}</h3><p style="margin:0">${esc(c[1])}</p></div>`).join('');
+  b2.setAttribute('aria-pressed',n==2);b3.setAttribute('aria-pressed',n==3);
+  try{localStorage.setItem('plan-n',n)}catch(e){}
+}
+b2.addEventListener('click',()=>render(2));
+b3.addEventListener('click',()=>render(3));
+let start=2;try{if(localStorage.getItem('plan-n')==='3')start=3}catch(e){}
+render(start);
+}
+</script>
+</body>
+</html>
