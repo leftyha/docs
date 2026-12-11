@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo familiar y beneficiarios por producto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: documento de una columna (máx. 880px), matriz por producto como pieza central. */
+:root{
+  --bg:#F8F7FA; --surface:#FFFFFF; --ink:#33304A; --muted:#6E6B7B; --line:#E3E1EA;
+  --accent:#4169E1; --accent-soft:#E8EEFC; --warn:#B8661A; --warn-soft:#FFF1E3; --ok:#1A8F52; --ok-soft:#E5F8EE; --gap:#D13A3B; --gap-soft:#FCEAEA;
+  --display:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif; --body:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#161D31; --surface:#283046; --ink:#D0D2D6; --muted:#B4B7BD; --line:#3B4253;
+    --accent:#7A97EC; --accent-soft:#232F55; --warn:#FFB976; --warn-soft:#3D2E1E; --ok:#48DA89; --ok-soft:#1C3A2D; --gap:#F08182; --gap-soft:#43242A;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#161D31; --surface:#283046; --ink:#D0D2D6; --muted:#B4B7BD; --line:#3B4253;
+  --accent:#7A97EC; --accent-soft:#232F55; --warn:#FFB976; --warn-soft:#3D2E1E; --ok:#48DA89; --ok-soft:#1C3A2D; --gap:#F08182; --gap-soft:#43242A;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px;display:flex;flex-direction:column;gap:44px}
+h1{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.15;margin:8px 0 12px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:23px;margin:0 0 6px;text-wrap:balance}
+h3{font-size:15px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:var(--accent)}
+.lede{font-size:17.5px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:14px}
+.sub{color:var(--muted);font-size:14.5px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+nav a{color:var(--accent);text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:4px 10px;border-radius:999px}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);outline:none}
+.verdict{background:var(--accent-soft);border-left:4px solid var(--accent);padding:16px 18px;border-radius:4px}
+.verdict p{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.card p,.card li{font-size:14.5px}
+.card p:last-child{margin-bottom:0}
+.card ul{margin:0;padding-left:18px}
+.card li{margin-bottom:4px}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--bg)}
+td.n,th.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ok{background:var(--ok-soft);color:var(--ok)} .wa{background:var(--warn-soft);color:var(--warn)} .ga{background:var(--gap-soft);color:var(--gap)}
+code{font-family:var(--mono);font-size:.88em;background:var(--bg);border:1px solid var(--line);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--muted);margin:0}
+.phase{display:grid;grid-template-columns:86px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.phase .k{font-family:var(--mono);font-size:12.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;padding-top:3px}
+.phase .k b{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:4px;text-transform:none;letter-spacing:0}
+.phase p{font-size:14.5px;margin:0}
+ol.q{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+ol.q li{max-width:70ch}
+ol.q b{font-weight:600}
+.src{font-size:13.5px;color:var(--muted);margin:0}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+footer ul{margin:6px 0 0;padding-left:18px}
+@media (max-width:520px){h1{font-size:27px}.phase{grid-template-columns:1fr}}
+
+/* Identidad Neo: barra de marca, Nunito y títulos en azul Neo */
+:root{--brand-ink:#1A3580}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand-ink:#E6EAFA}}
+:root[data-theme="dark"]{--brand-ink:#E6EAFA}
+.neo-bar{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);padding:14px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.neo-bar img{height:30px;width:auto;display:block}
+.neo-bar a{color:#fff;text-decoration:none;font:700 14px/1.2 "Nunito","Segoe UI",system-ui,-apple-system,sans-serif;opacity:.9}
+.neo-bar a:hover,.neo-bar a:focus-visible{opacity:1;text-decoration:underline;outline:none}
+body{font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2{font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;font-weight:800;color:var(--brand-ink)}
+h3{font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif}
+header .eyebrow,.eyebrow{font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent,#4169E1)}
+</style>
+</head>
+<body>
+<div class="neo-bar"><img src="data:image/png;base64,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" alt="Neo Insurance" width="99" height="30"><a href="../">Todos los documentos</a></div>
+
+<main>
+
+<header>
+  <div class="eyebrow">Iberoamericana de Seguros · Ramo Personas · Revisión documental</div>
+  <h1>Grupo familiar y beneficiarios: qué reglas están documentadas</h1>
+  <p class="lede">Quién puede entrar a cada póliza, con qué edades, cuántos caben y quién cobra, según los condicionados, anexos y solicitudes de la bitácora de entrega. Revisión del 11 de diciembre de 2026.</p>
+  <nav aria-label="Secciones">
+    <a href="#resumen">Resumen</a><a href="#matriz">Cupos por producto</a><a href="#edades">Edades</a><a href="#funerarios">Gastos Funerarios</a><a href="#vida">Vida Temporal</a><a href="#ap">Accidentes Personales</a><a href="#criterio">Encaje con la plataforma</a><a href="#preguntas">Preguntas abiertas</a>
+  </nav>
+</header>
+
+<section id="resumen">
+  <h2>Resumen</h2>
+  <div class="verdict">
+    <p><strong>Solo hay un cupo numérico escrito: dos ascendientes en Accidentes Personales</strong>, contando juntos los padres del titular y los de su cónyuge o pareja. Ningún producto fija un máximo de beneficiarios designados ni un tope total del grupo familiar. Salud/HCM no se puede evaluar: su condicionado no está en la bitácora.</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Qué está documentado</h3>
+      <ul>
+        <li>Parentescos y edades de Gastos Funerarios</li>
+        <li>Parentescos, edades y cupo de ascendientes de Accidentes Personales</li>
+        <li>Edad de ingreso y regla de renovación de Vida Temporal</li>
+        <li>Quién cobra en Funerarios y en Accidentes Personales, y cómo se reparte</li>
+        <li>Espera de 30 días de Funerarios, por integrante</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Qué no está documentado</h3>
+      <ul>
+        <li>Máximo de beneficiarios, en cualquier producto</li>
+        <li>Tope total del grupo o número máximo de hijos</li>
+        <li>Qué familiares admite Vida como asegurables adicionales</li>
+        <li>Si los hermanos entran en Accidentes Personales</li>
+        <li>Todo lo relativo a Salud/HCM</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Dos registros distintos</h3>
+    <p>Un <strong>familiar asegurado</strong> tiene cobertura sobre su propia persona. Un <strong>beneficiario</strong> es quien tiene derecho a cobrar una indemnización. Una misma persona puede estar en ambos, pero cada calidad se decide por separado y con reglas propias. Casi todas las confusiones de este tema vienen de mezclar los dos.</p>
+  </div>
+</section>
+
+<section id="matriz">
+  <h2>Cupos por producto</h2>
+  <p class="sub">Cuántas personas se pueden registrar en cada calidad.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Producto</th><th>Beneficiarios por muerte</th><th>Grupo familiar asegurado</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Gastos Funerarios</strong></td><td><span class="pill wa">Sin tope escrito</span><br>La solicitud admite varios y registra su porcentaje.</td><td><span class="pill wa">Sin tope escrito</span><br>Parentescos definidos. Ningún máximo total ni por parentesco.</td></tr>
+        <tr><td><strong>Vida Temporal</strong><br><span class="note">un año renovable</span></td><td><span class="pill wa">Sin tope escrito</span><br>El condicionado contempla uno o varios.</td><td><span class="pill ga">Sin regla</span><br>La solicitud deja proponer adicionales con su parentesco, pero ninguna cláusula dice quiénes entran, cuántos ni con qué edad.</td></tr>
+        <tr><td><strong>Accidentes Personales</strong></td><td><span class="pill wa">Sin tope escrito</span><br>Varios beneficiarios para la muerte accidental del titular.</td><td><span class="pill ok">Cupo parcial</span><br>Hasta <strong>dos ascendientes</strong> entre ambas familias. Sin máximo total ni de hijos.</td></tr>
+        <tr><td><strong>Salud / HCM</strong></td><td><span class="pill ga">Falta documento</span></td><td><span class="pill ga">Falta documento</span><br>La bitácora no identifica condiciones generales ni particulares de un plan de Salud.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">«Sin tope escrito» significa que los documentos no dan una cifra. Los renglones de una planilla, los integrantes de una póliza de prueba o los pasajeros de un ejemplo tarifario no acreditan un máximo contractual.</p>
+</section>
+
+<section id="edades">
+  <h2>Edades de un vistazo</h2>
+  <p class="sub">Cada producto tiene sus propios rangos. No son intercambiables.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Producto</th><th>Persona</th><th>Ingreso</th><th>Permanencia</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="2"><strong>Gastos Funerarios</strong></td><td>Hijos</td><td class="n">0 a 60</td><td rowspan="2">Hasta los 99 años por la vía ordinaria. La extensión se solicita y la aseguradora decide.</td></tr>
+        <tr><td>Cónyuge o pareja, padres y hermanos</td><td class="n">0 a 60</td></tr>
+        <tr><td><strong>Vida Temporal</strong></td><td>Asegurado</td><td class="n">18 a 65</td><td>Sin límite de edad. La renovación sin nueva prueba de asegurabilidad solo está garantizada hasta los 65.</td></tr>
+        <tr><td rowspan="4"><strong>Accidentes Personales</strong></td><td>Titular</td><td class="n">18 a 65</td><td>Renovable hasta alcanzar los 70.</td></tr>
+        <tr><td>Cónyuge o pareja</td><td class="n">18 a 65</td><td>No recogida en la revisión.</td></tr>
+        <tr><td>Ascendientes</td><td class="n">18 a 65</td><td>No recogida en la revisión.</td></tr>
+        <tr><td>Hijos</td><td class="n">desde el nacimiento</td><td>Hasta que alcancen los 21 años.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="funerarios">
+  <h2>Gastos Funerarios</h2>
+  <p class="sub">Es el producto con el grupo más amplio. La puerta de entrada es la convivencia y la dependencia económica, más que la edad.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Tema</th><th>Regla documentada</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Hijos</strong></td><td>Desde el nacimiento hasta los 60 años inclusive, si conviven con el titular y dependen económicamente de él. Alcanza a hijos adultos que cumplan ambas condiciones.</td></tr>
+        <tr><td><strong>Otros familiares</strong></td><td>Cónyuge o pareja en unión estable de hecho. Padres y hermanos del titular que convivan con él y dependan económicamente de él.</td></tr>
+        <tr><td><strong>Fuera de la lista</strong></td><td>Suegros y cuñados aparecen en los antecedentes de salud de la solicitud, pero no en la lista contractual de asegurados familiares.</td></tr>
+        <tr><td><strong>Requisitos</strong></td><td>Residencia en Venezuela, incorporación a la cobertura y buena salud al contratar.</td></tr>
+        <tr><td><strong>Alta posterior</strong></td><td>En cualquier fecha. Surte efecto cuando la aseguradora la acepta y causa prima adicional a cargo del tomador.</td></tr>
+        <tr><td><strong>Espera</strong></td><td>30 días continuos al inicio. Cada incorporación posterior abre su propia espera de 30 días. Al aumentar la suma asegurada, la espera afecta solo al incremento y corre desde el pago de la prima. Se dispensa si la muerte obedece única y exclusivamente a un accidente.</td></tr>
+        <tr><td><strong>Quién cobra</strong></td><td>Si fallece un familiar inscrito, cobra el titular, sin importar quién pagó el servicio. Si el servicio cuesta menos que la suma asegurada, la diferencia va al titular o, si él falleció, al beneficiario que designó. Sin designación, se contemplan los herederos legales.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">Fuentes: <a href="https://drive.google.com/file/d/1a0cN8HxFaGPICwoDsa5s9sDrIb_1scSv/view">Condiciones Generales, cláusula 2</a> · <a href="https://drive.google.com/file/d/1oaMACbOeQzoN8X0nV70vB1lc3iKO1Ke6/view">Condiciones Particulares, cláusulas 1 a 3, 6 y 7</a> · <a href="https://drive.google.com/file/d/1YcGaJrURd9eofxoqXjI8oV024Y_CRC4R/view">Solicitud y porcentajes de beneficiarios</a></p>
+</section>
+
+<section id="vida">
+  <h2>Vida Temporal de un año renovable</h2>
+  <p class="sub">El contrato regula bien al asegurado y a sus beneficiarios. Lo que no regula es el grupo familiar.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Asegurado</h3>
+      <p>Ingreso de 18 a 65 años inclusive. La edad es la de la persona cuya vida se asegura, no la de quien cobra.</p>
+      <p>Un hijo menor de 18 años no puede ser asegurado, pero sí beneficiario. La cláusula de reclamo prevé documentación específica cuando el beneficiario o heredero es menor.</p>
+    </div>
+    <div class="card">
+      <h3>Permanencia y renovación</h3>
+      <p>La cláusula 1 de las Condiciones Particulares da permanencia sin límite de edad.</p>
+      <p>El anexo, si está incorporado y la póliza vigente, garantiza la renovación automática sin nueva prueba de asegurabilidad mientras la edad al cumpleaños más cercano no pase de 65. Después de esa edad deja de garantizar esa modalidad, pero no ordena una baja a los 66.</p>
+    </div>
+    <div class="card" style="border-color:var(--gap)">
+      <h3>Asegurables adicionales <span class="pill ga">Requiere definición</span></h3>
+      <p>La solicitud PDF y la planilla editable tienen campos para declarar personas adicionales con parentesco y fecha de nacimiento. Ese campo sirve para proponerlas. No hay cláusula que diga cuándo se admite a un dependiente por su parentesco.</p>
+      <p>Las edades de hijos de Funerarios o de Accidentes Personales no se trasladan a Vida.</p>
+    </div>
+    <div class="card">
+      <h3>Beneficiarios</h3>
+      <p>La solicitud prevé designación y participación. El condicionado contempla beneficiarios designados y, a falta de ellos, el reclamo de los herederos legales. Sin tope numérico.</p>
+    </div>
+  </div>
+  <p class="src">Fuentes: <a href="https://drive.google.com/file/d/1Uw87xqDil0R7SpncHxLHFEBdsv7-ypcc/view">Condiciones Particulares, cláusulas 1 y de reclamo</a> · <a href="https://drive.google.com/file/d/1j5Rta7XsyWX97Gd_4D-2VJg2mKfeWr34/view">Condiciones Generales, cláusula 2</a> · <a href="https://drive.google.com/file/d/1S2QxjCBl6CQQflPnewxIAsCW1trnMABS/view">Anexo de garantía de renovación</a> · <a href="https://drive.google.com/file/d/1xTJKfwgOIgUesHg9FsUw5qp2vT2v_t5T/view">Solicitud PDF</a> · <a href="https://docs.google.com/spreadsheets/d/1Yjg3cpvi9KJnU3EvXEqjFT-iN4kwJpQE/edit">Solicitud editable</a></p>
+</section>
+
+<section id="ap">
+  <h2>Accidentes Personales</h2>
+  <p class="sub">La cobertura familiar requiere solicitud del titular, pago de prima adicional e identificación de las coberturas en el cuadro de póliza.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Familiar</th><th>Regla de las Condiciones Particulares</th><th>Incapacidad temporal</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Titular</strong></td><td>18 a 65 años inclusive. Si contrató dentro del rango, renueva hasta alcanzar los 70. La edad se calcula por el cumpleaños más cercano al contratar y por los aniversarios posteriores.</td><td>Según lo contratado.</td></tr>
+        <tr><td><strong>Cónyuge o pareja</strong><br><span class="note">unión estable de hecho</span></td><td>18 a 65 años inclusive.</td><td>Exige acreditar actividad laboral remunerada.</td></tr>
+        <tr><td><strong>Hijos</strong></td><td>Desde el nacimiento hasta que alcancen los 21 años. Solteros y dependientes económicamente del titular.</td><td>Excluida.</td></tr>
+        <tr><td><strong>Ascendientes</strong><br><span class="pill ok">Máximo 2</span></td><td>Padres del titular, de su cónyuge o de su pareja, de 18 a 65 años inclusive. El cupo es conjunto: un padre del titular y una madre del cónyuge lo agotan.</td><td>Exige acreditar trabajo remunerado.</td></tr>
+        <tr><td><strong>Hermanos</strong><br><span class="pill ga">Discrepancia</span></td><td>Las Condiciones Generales los nombran en la definición de familiar, con requisitos de convivencia, dependencia, residencia e incorporación. La lista de las Condiciones Particulares, cláusula 2, enumera pareja, hijos y ascendientes, y los omite.</td><td>Sin definir.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Reparto entre beneficiarios</h3>
+      <ul>
+        <li>Si el titular muere por accidente, cobran los beneficiarios del cuadro de póliza.</li>
+        <li>Con varios designados, partes iguales salvo estipulación distinta.</li>
+        <li>Si los porcentajes suman menos de 100 %, los herederos legales concurren por el saldo.</li>
+        <li>Si un beneficiario muere antes o a la vez que el titular, su parte acrece a los sobrevivientes.</li>
+        <li>Si mueren todos, cobran los herederos legales.</li>
+        <li>Una designación genérica de «hijos» remite a los descendientes que heredarían sin testamento.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Quién designa y quién cobra</h3>
+      <ul>
+        <li>Solo el titular designa o cambia beneficiarios. Lo pide por escrito durante la vigencia, salvo que haya renunciado expresamente a revocar.</li>
+        <li>El cambio rige desde el día hábil siguiente a la recepción, si el titular estaba vivo al recibirla la aseguradora.</li>
+        <li>Si muere por accidente otro familiar asegurado, la indemnización íntegra es del titular.</li>
+        <li>Invalidez permanente e incapacidad temporal: cobra el asegurado afectado.</li>
+        <li>Gastos médicos cubiertos: cobra el titular, sea cual sea el familiar afectado.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Fuentes: <a href="https://drive.google.com/file/d/1x__aUsqApFcWl38udPBgJyfqR6pdOV84/view">Condiciones Particulares, cláusulas 2, 3, 9 y 10</a> · <a href="https://drive.google.com/file/d/1J6rHNAPbF_ij5GCFe6UPUHCmBspE6HlC/view">Condiciones Generales, cláusula 2</a> · <a href="https://docs.google.com/spreadsheets/d/13EKAGivBYGfUFz6rBwXBklY2TkAAr2K-/edit">Solicitud de Accidentes Personales</a></p>
+</section>
+
+<section id="criterio">
+  <h2>Encaje con la plataforma</h2>
+  <p class="sub">Qué pide cada regla frente a lo que ya existe en <code>apps/backend</code> y <code>apps/frontend</code> de neo-insurtech-v3, leído el 11 de diciembre de 2026.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Regla</th><th>Hoy en el repo</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Beneficiarios en un registro propio, separado de los asegurados</td><td>Tabla <code>beneficiaries</code> por póliza. El producto lo activa con <code>Product.beneficiaries</code> y <code>beneficiaries_required</code>.</td><td><span class="pill ok">Existe</span></td></tr>
+        <tr><td>Edad de ingreso del titular: 0 a 60 en Funerarios, 18 a 65 en AP y Vida</td><td><code>Plan.min_age</code> y <code>max_age</code>, validados por <code>assert_age_eligible</code> en el checkout público y en la emisión directa.</td><td><span class="pill ok">Configurable</span></td></tr>
+        <tr><td>Parentescos y edades de los beneficiarios</td><td><code>ProductBeneficiaryRule</code>: <code>allowed_relationships</code>, <code>min_age</code>, <code>max_age</code> y <code>relationship_rules</code> por parentesco.</td><td><span class="pill ok">Configurable</span></td></tr>
+        <tr><td>Máximo de beneficiarios: el contrato no fija ninguno</td><td>El frontend corta en 10 con <code>MAX_BENEFICIARIES</code>, en el onboarding público y en la emisión. El backend no tiene tope. Las plantillas de documentos tienen 20 casillas (<code>MAX_BENEFICIARY_SLOTS</code>).</td><td><span class="pill wa">Tope sin respaldo</span></td></tr>
+        <tr><td>Porcentajes: AP admite menos de 100 % y reparte el saldo a herederos</td><td>Se exige 100 % en <code>validate_beneficiaries_list</code> y en <code>validate_checkout</code>. El primero compara exacto y el segundo tolera 0,01.</td><td><span class="pill wa">Más estricto</span></td></tr>
+        <tr><td>Grupo familiar asegurado de Funerarios: parentescos, convivencia, dependencia, 0 a 60</td><td><code>FuneralRiskData.covered_members</code> es un JSONB sin validación. No encontré pantalla ni servicio que lo capture o lo valide.</td><td><span class="pill ga">Falta</span></td></tr>
+        <tr><td>Grupo familiar de AP: cónyuge, hijos hasta los 21, máximo dos ascendientes</td><td><code>PersonalAccidentRiskData</code> no tiene integrantes. No hay conteo por parentesco en ningún módulo.</td><td><span class="pill ga">Falta</span></td></tr>
+        <tr><td>Espera de 30 días por integrante y por incremento de suma en Funerarios</td><td>El concepto existe solo en <code>health_fund</code>, por afiliado y contrato, y como campo en <code>HealthRiskData</code>. Funerarios no lo tiene.</td><td><span class="pill ga">Falta</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Ya estaba resuelto</h3>
+      <ul>
+        <li>Separar beneficiarios de asegurados.</li>
+        <li>Rangos de edad del titular por plan.</li>
+        <li>Reglas de parentesco y edad para beneficiarios, por producto.</li>
+        <li>Los vacíos de Vida, de hermanos en AP y de Salud no piden nada hoy: esos flujos no registran familiares asegurados.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Lo que la revisión sí aporta</h3>
+      <ul>
+        <li><strong>El tope de 10 beneficiarios</strong> vive solo en el frontend y ningún documento lo respalda. Hay que quitarlo o conseguir el respaldo.</li>
+        <li><strong>El 100 % obligatorio</strong> es compatible con el contrato y más seguro para operar. Lo dejaría como está, salvo que Iberoamericana pida aceptar designaciones parciales en AP.</li>
+        <li><strong>El grupo familiar asegurado</strong> es el trabajo real: Funerarios tiene el campo sin reglas y AP no tiene ni el campo.</li>
+        <li><strong>La espera por integrante</strong> necesita fecha de aceptación por persona y fecha de pago por incremento.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">No revisé el flujo de renovaciones, así que la permanencia (99 años en Funerarios, 70 en AP, renovación garantizada hasta 65 en Vida) queda sin contrastar con el código.</p>
+</section>
+
+<section id="preguntas">
+  <h2>Preguntas abiertas para Iberoamericana</h2>
+  <ol class="q">
+    <li><b>Salud / HCM.</b> Condiciones generales y particulares del plan y sus anexos vigentes: parentescos, dependencia económica, edades, permanencia, cupos, excepciones y beneficiarios. La cobertura de gastos médicos por accidente y las declaraciones de salud de otras solicitudes no sirven de sustituto.</li>
+    <li><b>Vida, asegurables adicionales.</b> Cláusula o endoso de cobertura familiar que precise vínculos admitidos, edades, dependencias y cupos. Si no existe, confirmar que cada adicional se suscribe como asegurado independiente.</li>
+    <li><b>Accidentes Personales, hermanos.</b> Versión contractual o endoso que resuelva la diferencia entre los dos condicionados. El PDF de Condiciones Particulares enlazado deja en blanco el número y la fecha del oficio en su encabezado, así que también hay que confirmar que es la versión aprobada.</li>
+    <li><b>Accidentes Personales, permanencia de familiares.</b> El titular renueva hasta los 70. Confirmar hasta qué edad permanecen cónyuge y ascendientes que ingresaron dentro del rango de 18 a 65.</li>
+    <li><b>Máximos operativos.</b> Si existe un límite comercial de beneficiarios o de integrantes del grupo, además de los dos ascendientes, hace falta su respaldo por producto y plan.</li>
+    <li><b>Funerarios, cuadro faltante.</b> La fila 23 de la bitácora menciona otro cuadro de póliza de Funerarios sin enlazar el archivo.</li>
+  </ol>
+</section>
+
+<footer>
+  Alcance de la revisión
+  <ul>
+    <li>Índice completo de la <a href="https://docs.google.com/spreadsheets/d/1lDJNoBEV_YWN3GzxqYXB9jsul6DWr4aRRv8xy0OfsVc/edit#gid=1181067753">bitácora de entrega de documentos</a>.</li>
+    <li>Seguros de personas: 38 archivos distintos enlazados en las filas 17 a 50, descontados los enlaces repetidos. Incluyen los tres pares de condicionados, reglamentos actuariales, anexos, solicitudes, cuadros de póliza, formatos de siniestros, ejemplos y tarifas.</li>
+    <li>Los tres PDF escaneados de las filas 19, 31 y 32 se consultaron por reconocimiento de texto.</li>
+    <li>Las conclusiones se limitan a esta documentación y a los productos identificados. La sección «Encaje con la plataforma» contrasta estas reglas con el repositorio neo-insurtech-v3 (módulos beneficiaries, plans, products, subscription, onboarding y health_fund, y los formularios de beneficiarios del frontend); sus recomendaciones son interpretación, no contenido de los documentos.</li>
+  </ul>
+</footer>
+
+</main>
+</body>
+</html>

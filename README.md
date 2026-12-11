@@ -11,3 +11,4 @@ Cada documento vive en su propia carpeta con un `index.html`. Para agregar uno n
 - [Reparto del trabajo de siniestros](reparto-siniestros-neo/)
 - [Pólizas colectivas y emisión masiva individual](colectivas-emision-masiva-neo/)
 - [Reparto del trabajo de colectivas y masivos](reparto-colectivas-masivos-neo/)
+- [Grupo familiar y beneficiarios por producto](grupo-familiar-beneficiarios/)
