@@ -9,3 +9,4 @@ Cada documento vive en su propia carpeta con un `index.html`. Para agregar uno n
 - [Simulador de pagos de Neo](simulador-pagos-neo/)
 - [Reclamos y siniestros en Neo](reclamos-siniestros-neo/)
 - [Reparto del trabajo de siniestros](reparto-siniestros-neo/)
+- [Pólizas colectivas y emisión masiva individual](colectivas-emision-masiva-neo/)

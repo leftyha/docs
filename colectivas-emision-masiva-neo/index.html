@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colectivas y emisión masiva</title>
+<meta name="claude:search" content="Propuesta de implementación de pólizas colectivas y emisión masiva individual en Neo, para gerencia. Explica qué contrato corresponde a cada alta, cómo se organiza una colectiva, los flujos de movimientos y de lotes, los avisos de siniestro, las notas de crédito, el punto de partida en el código, el plan por etapas y las decisiones abiertas, con la normativa venezolana de SUDEASEG. Documento con identidad Neo, tablas y diagramas.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Identidad Neo: paleta del tema de neo-insurtech-v3 (primario #4169E1, fondo #F8F7FA), Nunito, barra navy con el logo.
+   IDEA el mismo archivo de 100 altas leído como dos contratos distintos
+   PICTURE 100 altas dibujadas una a una: una matriz con 100 certificados frente a 100 pólizas propias
+   COLOUR azul Neo para la colectiva, marrón para la masiva individual, verde para lo que ya existe
+   LAYOUT título y propuesta arriba, tres franjas a todo el ancho; en teléfono todo apilado */
+:root{color-scheme:light dark;--bg:light-dark(#F8F7FA,#161D31);--ink:light-dark(#33304A,#D0D2D6);--mute:light-dark(#6E6B7B,#B4B7BD);--sea:light-dark(#E8EEFC,#232F55);--line:light-dark(#E3E1EA,#3B4253);--card:light-dark(#FFFFFF,#283046);--route:light-dark(#6633FF,#A98BFF);--z1:light-dark(#4169E1,#7A97EC);--z2:light-dark(#B8661A,#FFB976);--z3:light-dark(#1A8F52,#48DA89);--brand-ink:light-dark(#1A3580,#E6EAFA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito","Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+.neo-bar{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);padding:14px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.neo-bar img{height:30px;width:auto;display:block}
+.neo-bar a{color:#fff;text-decoration:none;font-weight:700;font-size:14px;opacity:.9}
+.neo-bar a:hover,.neo-bar a:focus-visible{opacity:1;text-decoration:underline;outline:none}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top,.sea{background:var(--sea)}
+h1,h2{color:var(--brand-ink);font-weight:800;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;max-width:22ch}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+h3{font-size:17px;margin:18px 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--z1)}
+.lead{font-size:18px;max-width:66ch}
+.toc{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:18px;font-size:15px}
+.toc a{color:var(--ink);font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h3{margin-top:0}
+.panel>:last-child{margin-bottom:0}
+ul,ol{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:14px;background:color-mix(in srgb,var(--sea) 45%,var(--card))}
+td.id{font-weight:800;white-space:nowrap}
+tr.g td{font-weight:800;background:color-mix(in srgb,var(--sea) 45%,var(--card))}
+.tag{display:inline-block;white-space:nowrap;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;color:#fff;background:var(--c)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin:6px 0 14px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.flow span.k{border:2px dashed var(--route)}
+code{font:500 14px "IBM Plex Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.strips{display:grid;gap:10px;margin-top:22px}
+.strip{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,var(--mute));border-radius:12px;padding:14px;display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;align-items:center}
+.strip h3{margin:0}
+.strip small{color:var(--mute);font-size:14px;display:block}
+.cells{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:3px}
+.cells i{aspect-ratio:1;border-radius:2px;background:var(--c,var(--mute))}
+.strip.mas .cells i{background:transparent;border:2px solid var(--c)}
+.matriz{background:var(--c);color:#fff;font-weight:800;font-size:14px;padding:3px 8px;border-radius:4px;margin-bottom:3px}
+.tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.tree div{border-radius:8px;padding:9px 10px;font-size:14px;line-height:1.3;background:var(--card);border:1px solid var(--line);text-align:center}
+.tree b{display:block;font-size:15px}
+.tree .m{grid-column:1/-1;background:var(--z1);color:#fff;border:0}
+.tree .s2{grid-column:span 2}
+.tree .f{border-top:4px solid var(--z1)}
+.tree .pa{background:color-mix(in srgb,var(--z3) 14%,var(--card));border-color:var(--z3)}
+.tree .pb{background:color-mix(in srgb,var(--z2) 14%,var(--card));border-color:var(--z2)}
+.time{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 4px}
+.time div{padding:10px 12px;font-size:14px}
+.time .a{background:color-mix(in srgb,var(--z3) 18%,var(--card));border:1px solid var(--z3);border-radius:8px 0 0 8px;text-align:right}
+.time .b{background:color-mix(in srgb,var(--z2) 18%,var(--card));border:1px solid var(--z2);border-radius:0 8px 8px 0}
+.time b{display:block;font-size:19px;white-space:nowrap}
+.time .n{color:var(--mute);padding-top:6px}
+.time .n.l{text-align:right;border-right:2px solid var(--ink)}
+@media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.grid2,.strip{grid-template-columns:minmax(0,1fr)}.cells{grid-template-columns:repeat(25,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--mute)}.stack td:empty{display:none}.stack tr.g td{padding:6px 8px}.stack tr.g td::before{content:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="neo-bar"><img src="data:image/png;base64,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" alt="Neo Insurance" width="99" height="30"><a href="../">Todos los documentos</a></div>
+<header class="band top"><div class="wrap">
+<h1>Pólizas colectivas y emisión masiva individual en Neo</h1>
+<p class="lead">Son dos contratos distintos que pueden nacer del mismo archivo. En la <strong>colectiva</strong>, la empresa contrata una matriz y cada titular incorporado recibe un certificado. En la <strong>masiva individual</strong>, cada contratación aceptada y pagada genera una póliza propia. Con 100 altas válidas, el primer flujo produce una matriz y 100 certificados, y el segundo, 100 pólizas independientes.</p>
+<p>Neo ya emite y cobra pólizas individuales, tiene catálogo de planes y carga lotes. Se construyen la matriz con sus certificados, los movimientos de alta y baja, la emisión por lote de contrataciones nuevas y el circuito de liquidación, nota de crédito y saldo del tomador. <strong>Se pide a gerencia aprobar el alcance, la secuencia de cinco olas y los responsables.</strong></p>
+<div class="strips">
+ <div class="strip"><div><h3>Un archivo, 100 altas válidas</h3><small>La entrada es la misma en ambos casos</small></div><div class="cells" id="c0"></div></div>
+ <div class="strip" style="--c:var(--z1)"><div><h3>Colectiva</h3><small>1 matriz y 100 certificados</small></div><div><div class="matriz">Matriz COL-001 · un contrato con el tomador</div><div class="cells" id="c1"></div></div></div>
+ <div class="strip mas" style="--c:var(--z2)"><div><h3>Masiva individual</h3><small>100 pólizas, cada una con su recibo</small></div><div class="cells" id="c2"></div></div>
+</div>
+<nav class="toc"><a href="#modalidades">Dos modalidades</a><a href="#colectiva">Colectiva</a><a href="#estructura">Filiales y grupos</a><a href="#planes">Planes y sumas</a><a href="#familia">Grupo familiar</a><a href="#movimientos">Movimientos</a><a href="#masiva">Masiva individual</a><a href="#dinero">Bajas, créditos y renovación</a><a href="#siniestros">Siniestros</a><a href="#partida">Punto de partida</a><a href="#plan">Plan por olas</a><a href="#aceptacion">Aceptación</a><a href="#decisiones">Decisiones</a><a href="#referencias">Referencias</a></nav>
+<p class="note">Propuesta para gerencia · 11 de diciembre de 2026. Los nombres y cifras de los ejemplos son ficticios.</p>
+</div></header>
+
+<section class="band" id="modalidades"><div class="wrap">
+<h2>Dos modalidades que no deben confundirse</h2>
+<p>La diferencia no está en el tamaño del archivo sino en quién contrata y qué documento recibe cada persona. De ahí salen reglas distintas de emisión, cobro y prueba.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Aspecto</th><th>Colectiva</th><th>Masiva individual</th></tr></thead><tbody>
+<tr><td class="id">Quién contrata</td><td>Un tomador, por un grupo con un nexo común distinto del interés de asegurarse</td><td>Cada persona, por sí misma</td></tr>
+<tr><td class="id">Qué se emite</td><td>Una matriz y un certificado por titular</td><td>Una póliza y un recibo por contratación</td></tr>
+<tr><td class="id">Cuándo hay cobertura</td><td>Desde la fecha efectiva que fija el contrato para cada ingreso</td><td>Cuando se paga la prima: el contrato se perfecciona con el pago</td></tr>
+<tr><td class="id">Quién paga</td><td>El tomador, con recibo por período y ajustes por movimientos</td><td>Cada contratante, con su referencia de pago</td></tr>
+<tr><td class="id">Quién entrega el documento</td><td>La aseguradora al tomador y el tomador a cada asegurado</td><td>La aseguradora o el canal, con acceso electrónico a los documentos</td></tr>
+<tr><td class="id">Papel del lote</td><td>Agrupa movimientos sobre una matriz que ya existe. Cada fila es un alta, una baja o un cambio</td><td>Agrupa contrataciones independientes. Cada fila es un contrato completo, con resultado propio</td></tr>
+<tr><td class="id">Consentimiento</td><td>El del tomador, al celebrar el contrato. Cada ingreso se acredita con el vínculo y la regla de incorporación</td><td>El de cada contratante, con evidencia de que solicitó la póliza y aceptó sus costos</td></tr>
+<tr><td class="id">Papel del pago</td><td>No condiciona cada certificado: se cobra al tomador por período y se ajusta con cada movimiento</td><td>Condiciona la emisión: sin pago confirmado no hay contrato ni póliza</td></tr>
+<tr><td class="id">Selección del riesgo</td><td>Según el contrato; examen obligatorio solo en vida colectivo</td><td>Sin suscripción ni verificación previa</td></tr>
+<tr><td class="id">Qué debe probarse</td><td>El nexo, la filial comprendida y la fecha efectiva de cada movimiento</td><td>La solicitud, el consentimiento y el pago de cada contratación</td></tr>
+<tr><td class="id">Norma</td><td>Providencia SAA-01-0506-2024, arts. 127 a 132</td><td>Providencia SAA-01-0517-2024</td></tr>
+</tbody></table></div>
+<p class="note">La norma de masivos admite también un masivo colectivo, con certificado simplificado. Esta propuesta cubre el masivo individual; el colectivo masivo queda como decisión D2.</p>
+</div></section>
+
+<section class="band sea" id="colectiva"><div class="wrap grid2">
+<div>
+<h2>Cómo se organiza una colectiva</h2>
+<p>La matriz identifica al tomador y define el nexo del grupo. Una <strong>filial</strong> identifica a la empresa empleadora y su RIF. Una sucursal o centro de costo sirve para organizar operaciones. El <strong>grupo de beneficio</strong> define el plan y las sumas por cobertura que corresponden a una categoría de asegurados.</p>
+<p>Una filial puede tener varios grupos, y dos filiales pueden compartir un grupo cuando el contrato lo permita. Pertenecer al grupo empresarial no basta para acreditar cobertura: la filial debe estar expresamente comprendida.</p>
+<div class="panel"><h3>Lo que fija la norma</h3><ul>
+<li>El grupo debe tener un nexo común distinto del interés de asegurarse; un grupo formado solo por vínculos familiares no es colectivo (art. 127).</li>
+<li>La aseguradora entrega los certificados al tomador y el tomador los entrega a cada asegurado, por cualquier mecanismo. Cada certificado identifica al asegurado, la vigencia del certificado y del contrato, y los beneficios (art. 129).</li>
+<li>Las condiciones de ingreso y egreso las establece el contrato. El examen médico previo solo puede pactarse como obligatorio en vida colectivo, y la aseguradora tiene 15 días continuos para practicarlo (art. 129).</li></ul></div>
+</div>
+<div>
+<h3 style="margin-top:0">Un contrato, dos empleadores, dos planes</h3>
+<div class="tree">
+<div class="m"><b>Matriz COL-001</b>Tomador empresarial</div>
+<div class="f"><b>Filial Oriente</b>Empleador con su RIF</div><div class="f s2"><b>Filial Occidente</b>Empleador con su RIF</div>
+<div><b>Ana</b>Operativo</div><div><b>Luis</b>Operativo</div><div><b>María</b>Supervisión</div>
+<div class="pa s2"><b>Plan Operativo</b>Bs. 100.000 por muerte</div><div class="pb"><b>Plan Supervisión</b>Bs. 150.000 por muerte</div>
+</div>
+<p>Ana y Luis llegan al mismo plan porque comparten categoría, aunque trabajen para empresas distintas. María llega a un plan de mayor suma. Cada inscripción tiene su propio certificado y sus fechas.</p>
+<h3>El certificado se versiona, no se reemplaza</h3>
+<p>Si Ana pasa a Supervisión con efecto el 1 de julio, cada siniestro se evalúa con la versión vigente el día en que ocurrió.</p>
+<div class="time">
+<div class="a">Plan Operativo<b>Bs. 100.000</b></div><div class="b">Plan Supervisión<b>Bs. 150.000</b></div>
+<div class="n l">Siniestro del 30 de junio</div><div class="n">Siniestro del 2 de julio</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="estructura"><div class="wrap">
+<h2>Filial y grupo de beneficio responden preguntas distintas</h2>
+<p>La filial dice <strong>para quién trabaja</strong> la persona y acredita el nexo. El grupo de beneficio dice <strong>qué le corresponde</strong>. Ambos pertenecen a la matriz y no dependen uno del otro, por eso la relación es de muchos a muchos.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Elemento</th><th>Qué representa</th><th>A qué pertenece</th><th>Qué decide</th></tr></thead><tbody>
+<tr><td class="id">Tomador</td><td>La persona jurídica que contrata y paga</td><td>Es parte del contrato</td><td>A quién se factura, quién entrega los certificados y quién es titular de los saldos</td></tr>
+<tr><td class="id">Matriz</td><td>El contrato colectivo, con su nexo, vigencia y reglas de ingreso y egreso</td><td>Al tomador y a la aseguradora</td><td>Qué filiales, grupos y planes se admiten</td></tr>
+<tr><td class="id">Filial</td><td>Cada empresa empleadora comprendida, con su RIF. Puede ser el propio tomador</td><td>A la matriz, con fecha desde la que está comprendida</td><td>Si la persona tiene el nexo exigido</td></tr>
+<tr><td class="id">Grupo de beneficio</td><td>Una categoría de asegurados con el mismo plan y las mismas sumas por cobertura</td><td>A la matriz, no a una filial</td><td>El plan, las sumas y la regla familiar</td></tr>
+<tr><td class="id">Sucursal o centro de costo</td><td>Un dato organizativo del tomador</td><td>A la filial</td><td>Nada contractual: sirve para filtrar y reportar</td></tr>
+</tbody></table></div>
+<p class="note">Una filial puede tener varios grupos (Occidente tiene Operativo y Supervisión) y un grupo puede abarcar varias filiales (Operativo cubre a Ana en Oriente y a Luis en Occidente), siempre que el contrato lo permita.</p>
+</div></section>
+
+<section class="band sea" id="planes"><div class="wrap">
+<h2>El plan se guarda en el certificado y lo determina el grupo de beneficio</h2>
+<p>Son dos preguntas distintas. <strong>Dónde queda guardado:</strong> en cada versión del certificado, por ramo, con su plan, su revisión, la regla que lo asignó y su vigencia. <strong>Qué determina su selección:</strong> el grupo de beneficio de la persona. La matriz define a qué grupo pertenece cada quien según su filial y su categoría. El operador no elige el plan: confirma el que resulta.</p>
+<div class="grid2">
+<div class="panel"><h3>Regla de asignación</h3><ul>
+<li>La matriz lista sus grupos, el plan de cada uno y la regla que ubica a cada persona en un grupo según su filial y su categoría.</li>
+<li>Cada alta debe caer en un solo grupo. Si la regla no la ubica, o la ubica en dos, la fila queda pendiente en la vista previa y no se emite.</li>
+<li>Cambiar una regla afecta a las altas futuras. Un certificado ya emitido solo cambia con un movimiento efectivo.</li>
+<li>Una matriz tiene tantos planes como grupos con planes distintos.</li></ul></div>
+<div class="panel"><h3>Sumas aseguradas</h3><ul>
+<li><strong>Se definen</strong> en el plan, por cobertura.</li>
+<li><strong>La suma efectiva</strong> se guarda por cobertura en la versión del certificado, como una fotografía que no cambia aunque el plan se edite después.</li>
+<li><strong>Un plan puede ofrecer varias opciones de suma.</strong> El grupo de beneficio fija la opción de su categoría, de modo que dos personas del mismo plan tienen sumas distintas solo si pertenecen a grupos con opciones distintas.</li>
+<li><strong>En un siniestro</strong> se consulta la versión cuyo tramo contiene la fecha de ocurrencia. El tramo incluye su primer día y excluye el de cierre.</li></ul></div>
+</div>
+<h3 style="margin-top:24px">Qué guarda Neo en cada nivel</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Nivel</th><th>Qué guarda</th><th>Cuándo cambia</th></tr></thead><tbody>
+<tr><td class="id">Matriz</td><td>Producto, tomador, nexo, vigencia, filiales comprendidas, grupos de beneficio, planes admitidos y regla de asignación</td><td>Con un anexo de modificación o en la renovación</td></tr>
+<tr><td class="id">Grupo de beneficio</td><td>El plan que le corresponde, la opción de suma de ese plan y la regla familiar</td><td>Con un anexo; rige para altas y movimientos desde su fecha efectiva</td></tr>
+<tr><td class="id">Certificado, por versión y ramo</td><td>Plan, revisión del plan, regla que lo asignó, vigencia de la versión y personas amparadas</td><td>Con cada movimiento efectivo, que crea una versión nueva</td></tr>
+<tr><td class="id">Cobertura del certificado</td><td>Suma asegurada efectiva, deducible, límites, moneda y prima de cada cobertura</td><td>Nunca: cada versión es una fotografía</td></tr>
+</tbody></table></div>
+<p class="note">La revisión identifica la configuración exacta del plan con la que se emitió. Editar un plan crea una revisión nueva y no altera los certificados ya emitidos.</p>
+</div></section>
+
+<section class="band" id="familia"><div class="wrap grid2">
+<div>
+<h2>El grupo familiar cuelga del titular, no de la empresa</h2>
+<p>El grupo de beneficio es una categoría empresarial: reúne titulares con el mismo plan. El <strong>grupo familiar</strong> es el conjunto de familiares asegurados de un titular. Se consulta desde el titular y figura en su mismo certificado, con cada persona identificada.</p>
+<ul>
+<li><strong>Incorporación.</strong> Cada familiar entra con un movimiento de alta: identidad propia, parentesco, vínculo a la inscripción del titular y fecha efectiva. El alta genera una nueva versión del certificado del titular.</li>
+<li><strong>Plan y límites.</strong> Los fija la regla familiar del producto y del grupo de beneficio: parentescos admitidos, elegibilidad, coberturas, límite propio o compartido con el titular y forma de tarificación. La misma regla puede aplicar a titulares de varias filiales.</li>
+<li><strong>En un siniestro</strong> se identifica a la persona afectada y se consultan sus condiciones a la fecha del hecho.</li>
+</ul>
+</div>
+<div>
+<div class="panel"><h3>Familiar asegurado y beneficiario designado</h3><p>El familiar asegurado es una persona cuyo riesgo está cubierto: tiene parentesco, tramo de cobertura y límites. El beneficiario es quien cobra una indemnización, con un porcentaje, y puede no estar asegurado. Se registran por separado: Neo ya guarda beneficiarios con porcentaje por póliza, y el familiar asegurado es una pieza nueva.</p></div>
+<div class="panel" style="margin-top:16px"><h3>Si el titular cambia de grupo o sale</h3><ul>
+<li><strong>Cambio de grupo:</strong> desde la fecha efectiva aplica la regla familiar del nuevo grupo. La vista previa muestra el efecto por familiar, incluido el que deja de ser admitido.</li>
+<li><strong>Salida del titular:</strong> sus familiares salen con él, salvo continuidad pactada. Cada uno conserva el derecho de conversión a póliza individual en 30 días continuos, en la del titular o en una propia (SAA-01-0506-2024, art. 132).</li>
+<li><strong>Pérdida de elegibilidad</strong> de un familiar, por ejemplo por edad: sale solo él, con el mismo derecho de conversión (art. 125). La inscripción del titular no se toca.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band sea" id="movimientos"><div class="wrap">
+<h2>Cada alta entra en el contrato que le corresponde</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Situación</th><th>Acción del operador</th><th>Resultado contractual</th></tr></thead><tbody>
+<tr><td>Ingresa una persona elegible en una empresa comprendida en la matriz vigente</td><td>Seleccionar la matriz, validar el vínculo y confirmar la fecha efectiva según el condicionado</td><td>Alta en el padrón y certificado del titular. Los inscritos anteriores conservan su cobertura.</td></tr>
+<tr><td>Se incorpora un dependiente o cambia el grupo de beneficio de un titular</td><td>Registrar el movimiento efectivo y aplicar las condiciones del producto</td><td>Nueva versión del certificado cuando corresponda. La anterior sigue disponible para hechos ocurridos durante su vigencia.</td></tr>
+<tr><td>La aseguradora vuelve a emitir el cuadro o la nómina consolidada después de un alta</td><td>Guardar el documento y su versión vinculados a la matriz</td><td>El padrón actualizado contiene a los anteriores y al nuevo integrante. Cambiar el recibo, anexo o certificado no crea por sí solo otro contrato.</td></tr>
+<tr><td>Una filial o una nueva población queda fuera del alcance de la matriz</td><td>Enviar el caso a Suscripción, que evalúa una modificación contractual o una contratación distinta</td><td>Si la modificación se formaliza, el alta entra bajo la matriz modificada desde su fecha efectiva. Si se celebra otro contrato, se emite otra matriz con padrón propio.</td></tr>
+<tr><td>Se contrata una segunda matriz solo para futuros ingresos</td><td>Identificar ambas matrices y la población elegible de cada una</td><td>Las dos coexisten: los antiguos permanecen en la primera y los nuevos ingresan en la segunda. El reporte empresarial consolida las personas sin duplicarlas.</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:24px">Qué se actualiza con cada cambio</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Cambio</th><th>Padrón</th><th>Certificado</th><th>Matriz</th></tr></thead><tbody>
+<tr><td class="id">Alta de titular elegible</td><td>Nueva inscripción</td><td>Certificado nuevo, versión 1</td><td>Sin cambio</td></tr>
+<tr><td class="id">Alta o baja de un familiar</td><td>Cambia el grupo familiar</td><td>Nueva versión del certificado del titular</td><td>Sin cambio</td></tr>
+<tr><td class="id">Cambio de filial, grupo, plan o suma</td><td>Nuevo tramo desde la fecha efectiva</td><td>Nueva versión; la anterior queda consultable</td><td>Sin cambio</td></tr>
+<tr><td class="id">Corrección de un dato que no altera la cobertura</td><td>Se corrige con su motivo</td><td>Nueva versión documental, mismas condiciones</td><td>Sin cambio</td></tr>
+<tr><td class="id">Reimpresión de nómina, cuadro o recibo</td><td>Sin cambio</td><td>Sin cambio</td><td>Otra versión del documento; no es otro contrato</td></tr>
+<tr><td class="id">Baja de titular</td><td>Cierra el tramo</td><td>Queda como histórico</td><td>Sin cambio</td></tr>
+<tr><td class="id">Nueva filial, grupo o plan dentro del mismo contrato</td><td>Admite altas desde la fecha pactada</td><td>Sin cambio en los ya emitidos</td><td>Anexo de modificación, vía Suscripción</td></tr>
+<tr><td class="id">Población que el contrato no puede comprender</td><td>Padrón propio</td><td>Certificados de la nueva matriz</td><td>Póliza distinta, solo con contratación autorizada</td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:20px">
+<div class="panel"><h3>Fechas y movimientos tardíos</h3><ul>
+<li>La fecha efectiva la determina el contrato a partir de la fecha del hecho y la de notificación; nunca la fecha en que se cargó el archivo.</li>
+<li>Notificado dentro del plazo del contrato, el movimiento rige desde la fecha del hecho. Fuera de plazo aplica la regla pactada, por defecto la fecha de notificación (decisión D3).</li>
+<li>Un movimiento retroactivo recalcula los tramos afectados y marca para revisión los recibos y siniestros ya decididos. No reescribe decisiones pasadas.</li></ul></div>
+<div class="panel"><h3>Conservación del historial</h3><ul>
+<li>Los tramos de una inscripción no se solapan. Si el último día cubierto es el 30 de septiembre, el tramo cierra el 1 de octubre.</li>
+<li>Cada movimiento guarda autor, motivo, regla aplicada y referencia de origen. Un reverso se registra como otro movimiento; el original no se borra.</li>
+<li>Una versión de certificado emitida es inmutable: reenviarla devuelve el mismo documento.</li></ul></div>
+</div>
+<h3 style="margin-top:24px">Del aviso de RR. HH. al recibo del período</h3>
+<div class="flow"><span>RR. HH. comunica movimientos</span>→<span>Validar matriz, filial, grupo y fechas</span>→<span>Mostrar cambios y efecto en prima</span>→<span class="k">Decisión de Operaciones</span></div>
+<div class="cols3">
+<div class="panel" style="border-top:5px solid var(--z3)"><h3>Alta aceptada</h3><div class="flow"><span>Inscribir y emitir certificado</span>→<span>Conciliar padrón y recibo</span></div><p>El tomador entrega el certificado y queda la constancia por titular.</p></div>
+<div class="panel" style="border-top:5px solid var(--z2)"><h3>Baja aceptada</h3><div class="flow"><span>Cerrar cobertura y liquidar prima</span>→<span>Conciliar padrón y recibo</span></div><p>Se cierra solo la inscripción afectada, se resuelve expresamente el alcance para dependientes y se ofrece la conversión a póliza individual.</p></div>
+<div class="panel" style="border-top:5px solid var(--route)"><h3>Observación</h3><div class="flow"><span>Devolver la fila para corrección</span></div><p>La fila se corrige y se reenvía sin detener las demás.</p></div>
+</div>
+<div class="grid2" style="margin-top:20px">
+<div class="panel"><h3>Reglas del movimiento</h3><ul>
+<li>Llega por archivo o por formulario, y Operaciones ve quién ingresa, quién sale y cuánto cambia la prima antes de confirmar.</li>
+<li>Cada fila conserva tres fechas: la del hecho, la de notificación y la efectiva que determina el contrato.</li>
+<li>Repetir un movimiento ya confirmado devuelve su resultado, sin duplicarlo.</li>
+<li>Una persona omitida en una nómina no se da de baja hasta confirmar el movimiento o conciliar expresamente la diferencia.</li>
+<li>El cierre del período compara padrón, recibo y ajustes.</li></ul></div>
+<div class="panel"><h3>Lo que fija la norma</h3><ul>
+<li>Quien egresa definitivamente queda excluido desde ese momento, salvo pacto de cobertura posterior, y la prima no consumida se devuelve <strong>al tomador</strong> (art. 129).</li>
+<li>Quien egresa puede contratar una póliza individual del mismo tipo dentro de los 30 días continuos siguientes, sin nueva prueba de asegurabilidad y conservando antigüedad, suma y plan (art. 132).</li>
+<li>El plazo para notificar movimientos y el efecto de una notificación tardía provienen de cada contrato. En el mercado se usan 30 días continuos y efecto desde la fecha real del ingreso o egreso.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="masiva"><div class="wrap">
+<h2>En la masiva individual, cada fila es una contratación completa</h2>
+<div class="flow"><span>Lote de solicitudes</span>→<span>Validar producto, canal e identidad por contratación</span>→<span class="k">¿Solicitud y consentimiento comprobados?</span>→<span class="k">¿Pago confirmado?</span>→<span>Emitir póliza y recibo propios</span>→<span>Entregar documentación y registrar el resultado</span></div>
+<div class="flow"><strong>Si falta información:</strong><span>Pendiente de corrección</span><strong style="margin-left:12px">Si el pago está pendiente:</strong><span>Conciliar con la referencia de pago</span>→<span>vuelve a «¿Pago confirmado?»</span></div>
+<div class="grid2" style="margin-top:8px">
+<div>
+<p>El lote organiza el trabajo, pero cada fila conserva su propia solicitud, versión de condiciones, evidencia de aceptación y pago. Una contratación incompleta queda pendiente mientras las válidas avanzan.</p>
+<div class="panel"><h3>Ejemplo: 98 emitidas y 2 pendientes</h3><p>De 100 solicitudes se emiten 98; una necesita corregir identidad y otra espera confirmación bancaria. El resumen muestra 98 pólizas y dos pendientes con causa y responsable. Al resolverlas se completan solo esas dos operaciones.</p><p>Reenviar el mismo archivo o recibir dos veces la confirmación bancaria produce un único cobro registrado y una única emisión por contratación.</p></div>
+</div>
+<div class="panel"><h3>Lo que fija la norma</h3><ul>
+<li>Cada producto masivo requiere aprobación previa de SUDEASEG (SAA-01-0517-2024, art. 3; Ley de la Actividad Aseguradora, art. 29).</li>
+<li>El contrato se perfecciona con el pago de la prima (art. 4). El contrato simplificado firmado y el recibo de prima son prueba suficiente (art. 6).</li>
+<li>La aseguradora debe poder demostrar que el asegurado solicitó el contrato y consintió sus costos (art. 7).</li>
+<li>El contrato simplificado incluye datos del titular, vigencia, coberturas, sumas, prima, procedimiento de siniestros y el mecanismo electrónico para consultar los documentos. El contrato completo se entrega en 15 días hábiles si se solicita (art. 8).</li>
+<li>Si un análisis individual modifica la prima o la suma, el producto solo puede venderse de forma directa o por intermediarios (arts. 11 y 12).</li>
+<li>La aseguradora lleva un registro de sus productos masivos, remite estadísticas y los contabiliza en su propio ramo (arts. 17 y 20).</li></ul></div>
+</div>
+</div></section>
+
+<section class="band sea" id="dinero"><div class="wrap">
+<h2>Una baja produce una liquidación; solo el exceso pagado es dinero disponible</h2>
+<p>Se identifica la prima devengada hasta la fecha efectiva y se compara con la facturada y la pagada. La nota de crédito documenta el ajuste que corresponda al recibo original. El saldo disponible para devolución o compensación depende del importe efectivamente pagado en exceso.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Situación del importe afectado</th><th>Tratamiento</th></tr></thead><tbody>
+<tr><td class="id">Prima pendiente</td><td>Ajustar la cuenta por cobrar. Una reducción de deuda por sí sola no genera dinero disponible.</td></tr>
+<tr><td class="id">Prima pagada</td><td>Documentar el ajuste, reconocer la porción a devolver e identificar al titular del saldo.</td></tr>
+<tr><td class="id">Pago parcial</td><td>Recalcular la obligación, ajustar la deuda y reconocer únicamente el excedente pagado.</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:24px">La misma baja con tres estados de pago</h3>
+<p>Un recibo de Bs. 365 se recalcula a Bs. 273 tras la baja. El ajuste es siempre de Bs. 92; lo que cambia es si reduce deuda o genera saldo.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Pagado antes de la baja</th><th>Deuda que queda</th><th>Saldo a favor del tomador</th><th>Lectura</th></tr></thead><tbody>
+<tr><td class="id">Bs. 0</td><td>Bs. 273</td><td>Bs. 0</td><td>Solo baja la cuenta por cobrar</td></tr>
+<tr><td class="id">Bs. 300</td><td>Bs. 0</td><td>Bs. 27</td><td>El pago cubre la nueva obligación y sobran Bs. 27</td></tr>
+<tr><td class="id">Bs. 365</td><td>Bs. 0</td><td>Bs. 92</td><td>Todo el ajuste es saldo disponible</td></tr>
+</tbody></table></div>
+<p class="note">El saldo pertenece al tomador, que es a quien la norma ordena devolver la prima no consumida. Puede devolverse, aplicarse a una inclusión o reservarse para una renovación, siempre con su autorización.</p>
+<div class="cols3" style="margin-top:20px">
+<div class="panel"><h3>Ejemplo</h3><p>Una exclusión genera Bs. 120 a favor del tomador y otra inclusión genera Bs. 200 de prima adicional.</p><ul>
+<li><strong>Compensación autorizada:</strong> cargo de Bs. 200, aplicación de Bs. 120 y Bs. 80 por cobrar.</li>
+<li><strong>Devolución:</strong> se tramitan los Bs. 120 y permanecen Bs. 200 por cobrar.</li>
+<li><strong>Reserva para renovación:</strong> el saldo queda identificado hasta que exista una obligación elegible y se registre la aplicación.</li></ul></div>
+<div class="panel"><h3>Aplicar un crédito a otra póliza o a una renovación</h3><p>Exige base contractual y contable validada, autorización registrada, mismo titular del saldo, misma aseguradora y moneda, y una obligación de destino identificada. Se admiten aplicaciones parciales y reversos trazables, y dos usuarios no pueden aplicar el mismo saldo.</p><p>Una relación entre filiales, un mismo aliado o un mismo archivo no habilitan transferencias entre titulares.</p></div>
+<div class="panel"><h3>Renovación</h3><p>La prórroga conserva el número de póliza, identifica el nuevo período y emite su recibo. En la colectiva se presenta al tomador el padrón propuesto, con detalle de altas, bajas y cambios. El padrón anterior sigue disponible para siniestros y aclaraciones.</p></div>
+</div>
+<div class="panel" style="margin-top:20px"><h3>Lo que fija la norma</h3><ul>
+<li>La renovación no implica un contrato nuevo sino su continuidad; el cuadro recibo del nuevo período y el pago la prueban, y la no renovación se avisa con un mes de antelación (SAA-01-0506-2024, art. 53).</li>
+<li>Si el tomador termina el contrato, la devolución es a prorrata, neta de la comisión del intermediario, en 15 días continuos (art. 54).</li>
+<li>El reintegro por experiencia favorable tiene otro origen: debe constar en las condiciones o en el certificado y se reparte según lo aportado a la prima (art. 131). Se trata por separado de las notas de crédito.</li>
+<li>Los contratos pueden pactarse en moneda extranjera y se contabilizan a la tasa oficial del BCV del día del cobro (SAA-01-0498-2024).</li>
+<li>El intermediario que cobra primas usa solo recibos de la aseguradora, entrega los comprobantes en 3 días hábiles y no recibe efectivo (Ley de la Actividad Aseguradora, art. 111).</li></ul></div>
+</div></section>
+
+<section class="band" id="siniestros"><div class="wrap">
+<h2>El aviso se recibe siempre; la cobertura se decide a la fecha de ocurrencia</h2>
+<p>El canal de atención registra el aviso, entrega un número de caso y conserva la fecha de recepción. Siniestros determina después la cobertura con el certificado o la póliza vigente el día del hecho. El expediente distingue recepción del aviso, evaluación, autorización de servicio, decisión y pago. Las condiciones de cobertura, los plazos y las facultades de autorización provienen del producto y del contrato.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Motivo del pendiente</th><th>Qué revisa el responsable</th><th>Resultado visible</th></tr></thead><tbody>
+<tr><td class="id">Inclusión en trámite</td><td>Nexo asegurable, fechas de ingreso y aviso, regla de incorporación y documentación</td><td>Aviso recibido, cobertura por determinar. Si procede el alta con efecto anterior, se conserva la evidencia que la sustenta.</td></tr>
+<tr><td class="id">Primera prima de masivo por conciliar</td><td>Fecha real de pago, referencia y contratación a la que corresponde</td><td>Se distingue el pago efectuado aún sin conciliar de la solicitud impaga.</td></tr>
+<tr><td class="id">Renovación pendiente</td><td>Vigencia anterior, plazo de gracia, pago y servicio solicitado según el condicionado</td><td>Se informa qué puede tramitarse y con qué fundamento.</td></tr>
+<tr><td class="id">Prima del período colectivo pendiente</td><td>Recibo del período, plazo de gracia y reglas de falta de pago del condicionado</td><td>Se informa si el hecho ocurrió con cobertura vigente o en gracia, en cuyo caso la prima se descuenta del siniestro.</td></tr>
+<tr><td class="id">Faltan recaudos</td><td>Documentos pendientes y fecha en que se recibe el último recaudo</td><td>Se identifica el próximo paso y se muestran los días restantes del plazo.</td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:20px">
+<div class="panel"><h3>Reporte al tomador</h3><p>Presenta su población autorizada y fecha de corte, con casos avisados, en evaluación, pagados y cerrados. Las reservas estimadas se distinguen de lo efectivamente pagado. El acceso a expedientes individuales se limita según rol y ámbito autorizado. </p><p><strong>El tamaño del colectivo no cambia ninguna regla de cobertura ni de plazo.</strong> Puede justificar un canal de atención dedicado, y el contrato puede exigir un mínimo de titulares para mantenerse o renovarse, pero cada siniestro se decide igual.</p></div>
+<div class="panel"><h3>Plazos que se controlan</h3><ul>
+<li><strong>Aviso del siniestro:</strong> 5 días hábiles desde que se conoce, salvo plazo mayor en la póliza (SAA-01-0506-2024, art. 43). En masivos, 10 días hábiles (SAA-01-0517-2024, art. 3).</li>
+<li><strong>Pago o rechazo motivado:</strong> 20 días continuos desde el último recaudo o el informe de ajuste (Ley de la Actividad Aseguradora, art. 123).</li>
+<li><strong>Gracia en salud:</strong> al menos 30 días continuos para la prima de renovación; la aseguradora asume el riesgo y descuenta la prima del siniestro (SAA-01-0507-2024; SAA-01-0506-2024, art. 34).</li></ul></div>
+</div>
+</div></section>
+
+<section class="band sea" id="partida"><div class="wrap">
+<h2>Punto de partida: qué tiene Neo y qué se construye</h2>
+<p>La póliza es hoy una entidad sin matriz, sin tipo individual o colectivo y sin versión. La carga por lotes no genera cuotas ni recibos, porque está pensada para cartera ya emitida en otro sistema. La emisión individual, en cambio, está completa y es la pieza sobre la que se apoya la masiva.</p>
+<div class="note" style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px" id="tally"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Capacidad</th><th>Estado</th><th>Base en el código</th></tr></thead><tbody id="inv"></tbody></table></div>
+<p class="note">Rutas bajo <code>apps/backend/src/modules</code>, revisadas el 11 de diciembre de 2026.</p>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+<h2>Plan en cinco olas: primero lo que ambas modalidades comparten</h2>
+<p>La masiva individual va antes que la colectiva porque reutiliza casi toda la emisión existente y entrega valor con menos piezas nuevas. Las liquidaciones y créditos van después de los movimientos, que son los que las originan. Cada ola termina integrada y con sus pruebas en verde antes de empezar la siguiente.</p>
+<div class="cols3" id="waves" style="margin-bottom:20px"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Tarea</th><th>Qué hace</th><th>Ola</th><th>Espera</th></tr></thead><tbody id="tasks"></tbody></table></div>
+<p class="note">La columna «Espera» indica qué debe estar integrado antes. Las decisiones abiertas (D) no bloquean, porque se implementa su valor por defecto.</p>
+</div></section>
+
+<section class="band sea" id="aceptacion"><div class="wrap">
+<h2>Pruebas que determinan la aceptación</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Criterio</th><th>Prueba</th></tr></thead><tbody>
+<tr><td class="id">Contrato correcto</td><td>Con 100 titulares y un alta elegible resultan una matriz y 101 titulares vigentes. Con una segunda matriz contratada solo para la nueva población resultan dos matrices con padrones de 100 y 1.</td></tr>
+<tr><td class="id">Cobertura verificable</td><td>Un cambio de filial o categoría y una baja conservan el beneficio aplicable antes y después de la fecha efectiva. Siniestros resuelve el caso aun si se reporta después del movimiento.</td></tr>
+<tr><td class="id">Emisión recuperable</td><td>Las dos solicitudes pendientes del ejemplo se completan sin repetir ninguna de las 98 emisiones previas. Reintentar archivo, fila o confirmación bancaria produce cero duplicados.</td></tr>
+<tr><td class="id">Dinero conciliado</td><td>Baja pagada, impaga y parcial; devolución, compensación autorizada y renovación con saldo. El detalle cuadra con recibos y contabilidad a la precisión de la moneda. Dos usuarios concurrentes no pueden aplicar el mismo saldo dos veces.</td></tr>
+<tr><td class="id">Norma cumplida</td><td>Cada certificado trae su contenido mínimo y su constancia de entrega. Toda baja deja constancia del ofrecimiento de conversión. Ninguna póliza masiva se emite sin consentimiento y pago registrados. Cada aviso muestra los días restantes de su plazo.</td></tr>
+<tr><td class="id">Resultado medible</td><td>Tiempo desde pago confirmado hasta documento disponible, porcentaje de filas válidas resueltas sin intervención, documentos pendientes de entrega y avisos pendientes por antigüedad. Metas: cero duplicados y cero diferencias monetarias sin explicar.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="decisiones"><div class="wrap">
+<h2>Decisiones abiertas: se programa el valor por defecto</h2>
+<p>Ninguna detiene el trabajo. Cada una se implementa como parámetro con el valor recomendado; cuando el área responsable decida, solo cambia la configuración.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Decisión</th><th>Decide</th><th>Valor por defecto</th><th>Afecta a</th></tr></thead><tbody id="decs"></tbody></table></div>
+</div></section>
+
+<section class="band sea" id="referencias"><div class="wrap grid2">
+<div>
+<h2>Referencias</h2>
+<ul>
+<li>Nexo del grupo, ingreso y egreso, certificados, devolución de prima y conversión a póliza individual. Providencia SUDEASEG SAA-01-0506-2024, Normas que regulan los Contratos de Seguro y de Medicina Prepagada, arts. 127 a 132. <a href="https://iusdata.com/wp-content/uploads/2024/09/GO-6.835-EX-5°-PARTE-DEL-102-AL-126.pdf">Gaceta Oficial Extraordinaria 6.835</a></li>
+<li>Modalidades masivas, aprobación, consentimiento, pago, documentación, canales y registro. <a href="https://iusdata.com/wp-content/uploads/2024/09/44.-NORMAS-QUE-REGULAN-LOS-SEGUROS-Y-PLANES-MASIVOS._Firmado.pdf">Providencia SUDEASEG SAA-01-0517-2024</a></li>
+<li>Aprobación de pólizas, canales alternativos, cobro por intermediarios y plazo de pago de siniestros. Ley de la Actividad Aseguradora, Gaceta Oficial Extraordinaria 6.770, arts. 29, 55 a 58, 111 y 123.</li>
+<li>Contenido mínimo de los contratos de salud y contratación en moneda extranjera. Providencias SAA-01-0507-2024 y SAA-01-0498-2024, en la misma Gaceta 6.835.</li>
+<li>Práctica de mercado en colectivos. <a href="https://www.seguroscaracas.com/vida-colectivo/">Seguros Caracas · Vida Colectivo</a> y <a href="https://www.seguroscaracas.com/portal/Archivos/SuscripcionPersonasColectivo/Anexo%20Modalidad%20Colectiva%20Poliza%20Salud.pdf#page=4">Anexo de modalidad colectiva de salud, cláusulas 5 a 7</a></li>
+</ul>
+</div>
+<div>
+<h2>Lecturas pendientes</h2>
+<ul>
+<li>Providencia SAA-01-0519-2024, sobre comercialización por medios digitales e insurtech. Debe leerse antes de cerrar la decisión de canales (D8).</li>
+<li>Providencia SENIAT SNAT/2024/000102, sobre emisión digital de facturas y notas de crédito, para confirmar el formato fiscal de la nota de crédito (L2).</li>
+<li>El anexo colectivo de Seguros Caracas fue aprobado en 2015, antes de las normas de 2024. Sirve como práctica de mercado y no como regla.</li>
+</ul>
+</div>
+</div></section>
+
+<script>
+{
+const cells=n=>Array.from({length:n},()=>'<i></i>').join('');
+for(const id of ['c0','c1','c2'])document.getElementById(id).innerHTML=cells(100);
+const K={e:['Existe','var(--z3)','ya existen y se reutilizan'],p:['Se amplía','var(--z2)','existen en parte y se amplían'],f:['Se construye','var(--z1)','se construyen']};
+const INV=[
+['Colectiva'],
+['Matriz: tipo de póliza y vínculo con sus certificados','f','<code>policies/models.py</code>: la póliza no tiene padre, tipo ni versión'],
+['Certificado por titular, con versiones','f','Hoy solo hay historial por períodos de renovación'],
+['Padrón de titulares y dependientes','p','Patrón de titular y dependientes en <code>health_fund/models.py</code>, propio del fondo de salud'],
+['Filiales con RIF','f','<code>clients/models.py</code>: el cliente empresa no agrupa empleadores'],
+['Grupo de beneficio con suma por cobertura','p','Catálogo de planes y coberturas en <code>plans/</code> y <code>coverages/</code>'],
+['Movimientos de alta, baja y cambio con sus tres fechas','f','Solo existen endosos en fianzas (<code>surety/models.py</code>)'],
+['Cuentas contables por modalidad individual o colectiva','e','<code>accounting/insurance_lines.py</code> ya prevé la apertura'],
+['Masiva individual'],
+['Lote con huella del archivo y registro por fila','e','<code>subscription/models.py</code>: lote y registros de importación'],
+['Emisión individual completa: póliza, cuotas, recibo y eventos contables','e','<code>policies/service.py</code>: <code>issue_policy</code>'],
+['Lote de contrataciones nuevas conectado a emisión y cobranza','f','El lote actual no crea cuotas ni recibos'],
+['Evidencia de solicitud y consentimiento','f','No hay campos de consentimiento'],
+['Archivo reenviado','p','La huella se compara antes de insertar; falta la restricción única y el bloqueo del lote'],
+['Confirmación bancaria repetida','p','La pasarela ya es idempotente por evento; la referencia de pago no tiene restricción única'],
+['Registro de emisiones fallidas','e','<code>policies/models.py</code>: emisiones fallidas con su causa'],
+['Común a ambas'],
+['Renovación con el mismo número de póliza','p','<code>renew_policy</code> conserva el número y asigna recibo; falta generar las cuotas y el evento contable del período'],
+['Recibo por período','p','Numeración por compañía en <code>receipts/</code>; hoy un número por póliza'],
+['Nota de crédito','f','Sin modelo ni evento contable'],
+['Prorrata en baja o anulación','f','La anulación solo descarga las cuotas pendientes'],
+['Saldo a favor del tomador','p','<code>payments/models.py</code>: saldo por pago, sin cuenta por tomador'],
+['Crédito aplicado a otra póliza o a una renovación','f','<code>payments/credit_service.py</code> aplica a una cuota de la misma póliza, con bloqueo y clave de repetición'],
+['Cobertura a la fecha de ocurrencia','p','<code>claims/service.py</code> valida contra la vigencia actual de la póliza'],
+['Reservas separadas de lo pagado','e','<code>claims/models.py</code>: reservas y pagos del siniestro'],
+['Documentos generados','p','Póliza, recibo y anexo; falta el certificado por asegurado'],
+['Acceso por rol y ámbito','p','<code>core/company_scope.py</code>: ámbito por compañía; falta por tomador y canal'],
+['Reportes a SUDEASEG','p','Preparación contable SEFA; faltan el registro y las estadísticas de masivos']
+];
+const n={e:0,p:0,f:0};
+document.getElementById('inv').innerHTML=INV.map(r=>{
+ if(r.length===1)return '<tr class="g"><td colspan="3">'+r[0]+'</td></tr>';
+ n[r[1]]++;
+ return '<tr><td>'+r[0]+'</td><td><span class="tag" style="--c:'+K[r[1]][1]+'">'+K[r[1]][0]+'</span></td><td>'+r[2]+'</td></tr>';
+}).join('');
+document.getElementById('tally').innerHTML=['e','p','f'].map(k=>'<span><span class="tag" style="--c:'+K[k][1]+'">'+n[k]+'</span> '+K[k][2]+'</span>').join('');
+const W=[
+['Cimientos','var(--z3)','Producto y Tecnología','Corrige la base que ambas modalidades usan: renovación, cobertura por período y unicidad.'],
+['Masiva individual','var(--z2)','Producto, Tecnología y Cumplimiento','Lote de contrataciones nuevas con consentimiento, pago conciliado y contrato simplificado.'],
+['Colectiva','var(--z1)','Suscripción, Producto y Tecnología','Matriz, filiales, grupos, certificados versionados y movimientos.'],
+['Liquidaciones y créditos','var(--route)','Contabilidad y Tesorería','Prorrata, nota de crédito, cuenta del tomador, compensación y devolución.'],
+['Atención y reportes','var(--mute)','Operaciones y Siniestros','Avisos pendientes con plazos, reporte al tomador y acceso por ámbito.']
+];
+document.getElementById('waves').innerHTML=W.map((w,i)=>'<div class="panel" style="border-top:5px solid '+w[1]+'"><h3>Ola '+(i+1)+' · '+w[0]+'</h3><p>'+w[3]+'</p><p style="font-size:14px;color:var(--mute)"><strong>Responsable:</strong> '+w[2]+'</p></div>').join('')+'<div class="panel"><h3>Antes de la ola 1</h3><p>Suscripción, Cumplimiento y Contabilidad acuerdan el expediente de ambas modalidades: empresas comprendidas, grupos, sumas, canal, reglas de ingreso y egreso, tratamiento de pagos y formato de los documentos.</p></div>';
+const T=[
+['C1','Renovación completa: genera las cuotas del nuevo período y lleva su recibo a contabilidad.',1,'—'],
+['C2','Cobertura por período: el siniestro se valida contra la vigencia que contenía la fecha de ocurrencia.',1,'—'],
+['C3','Unicidad: restricción única en la huella del archivo y en la referencia de pago; bloqueo del lote al ejecutarlo.',1,'—'],
+['C4','Tipo de póliza: individual, matriz o certificado, con su número de versión.',1,'—'],
+['M1','Solicitud con consentimiento: versión de condiciones aceptada y evidencia del origen de la solicitud.',2,'—'],
+['M2','Lote de contrataciones nuevas: validación por fila y pendientes con causa y responsable.',2,'C3'],
+['M3','Emisión tras el pago: cada fila conciliada pasa por la emisión individual y obtiene póliza, cuotas y recibo.',2,'M1, M2'],
+['M4','Contrato simplificado con su contenido mínimo y acceso electrónico a los documentos.',2,'M3'],
+['M5','Registro de productos masivos, estadísticas y ramo contable propio.',2,'M3 · D8'],
+['K1','Matriz con su nexo, filiales con RIF, grupos de beneficio con su plan y opción de suma, y regla de asignación.',3,'C4 · D1'],
+['K2','Inscripción de titulares con certificado versionado: plan, revisión y suma por cobertura en cada versión.',3,'K1'],
+['K6','Grupo familiar: regla por producto y grupo, alta y baja de familiares, y efecto del cambio o salida del titular.',3,'K2, K3'],
+['K3','Movimientos de alta, baja y cambio con sus tres fechas, vista previa del efecto en prima y repetición segura.',3,'K2 · D3'],
+['K4','Documentos: certificado, cuadro o nómina consolidada y constancia de entrega por el tomador.',3,'K2 · D5'],
+['K5','Renovación colectiva: padrón propuesto con altas, bajas y cambios; el anterior queda consultable.',3,'C1, K3 · D4'],
+['L1','Liquidación a prorrata de cada movimiento: prima devengada frente a facturada y pagada.',4,'K3'],
+['L2','Nota de crédito contra el recibo original, con su evento contable.',4,'L1 · D7'],
+['L3','Cuenta del tomador: cargos, ajustes, aplicaciones y devoluciones.',4,'L2'],
+['L4','Compensación autorizada, devolución y saldo reservado para renovación, sin doble aplicación.',4,'L3 · D6'],
+['L5','Ofrecimiento de conversión a póliza individual en cada baja, con su ventana de 30 días.',4,'K3'],
+['A1','Avisos pendientes con motivo, responsable y días restantes del plazo.',5,'C2'],
+['A2','Reporte al tomador con fecha de corte; reservas separadas de lo pagado.',5,'A1'],
+['A3','Acceso a expedientes por rol y por ámbito de tomador y canal.',5,'K1']
+];
+document.getElementById('tasks').innerHTML=T.map(t=>'<tr><td class="id">'+t[0]+'</td><td>'+t[1]+'</td><td><span class="tag" style="--c:'+W[t[2]-1][1]+'">'+t[2]+' · '+W[t[2]-1][0]+'</span></td><td>'+t[3]+'</td></tr>').join('');
+const D=[
+['D1','Ramo y productos con los que se empieza','Gerencia y aseguradora','Una aseguradora y dos productos aprobados de un mismo ramo','K1'],
+['D2','Si el masivo colectivo entra en el alcance','Gerencia y Suscripción','Solo masivo individual; el colectivo masivo queda para una entrega posterior','Ola 2'],
+['D3','Plazo para notificar movimientos y efecto de la notificación tardía','Suscripción','30 días continuos; pasado el plazo, efecto desde la fecha de notificación','K3'],
+['D4','Número de póliza en la renovación','Aseguradora','Se conserva el número y se identifica el período','K5'],
+['D5','Medio de entrega del certificado y su constancia','Operaciones y Cumplimiento','Neo da al tomador el enlace de entrega y guarda la constancia por titular','K4'],
+['D6','Comisión del intermediario en las devoluciones','Contabilidad','Devolución neta de comisión cuando el tomador termina el contrato','L4'],
+['D7','Moneda de notas de crédito y saldos','Contabilidad y Tesorería','La moneda del contrato; sin aplicación entre monedas distintas','L2, L4'],
+['D8','Canales de venta del masivo','Gerencia y Cumplimiento','Venta directa e intermediarios; canales alternativos tras leer SAA-01-0519-2024','M5'],
+['D9','Meta de tiempo desde el pago hasta el documento disponible','Operaciones y aseguradora','Se fija al cerrar la ola 2, con la primera medición','M3, M4']
+];
+document.getElementById('decs').innerHTML=D.map(d=>'<tr><td class="id">'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[2]+'</td><td>'+d[3]+'</td><td>'+d[4]+'</td></tr>').join('');
+}
+</script>
+</body>
+</html>
