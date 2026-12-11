@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reparto colectivas y masivos</title>
-<meta name="claude:search" content="Anexo de reparto del trabajo para implementar pólizas colectivas y emisión masiva individual en Neo. Tablero por persona y ola para equipos de dos o tres, cuatro zonas de código con un dueño cada una, contratos del primer día, 25 tareas con dependencias, puntos de contacto y decisiones. Enlaza al documento principal. Formato Neo con carriles de colores.">
+<meta name="claude:search" content="Anexo de reparto del trabajo para implementar pólizas colectivas y emisión masiva individual en Neo, dividido entre Producto, Backend, Frontend y Contabilidad y Cumplimiento. Tablero por rol y ola, fronteras entre roles, tareas con dependencias, contrato back-front por ola, reglas de trabajo y cierre. Enlaza al documento principal. Formato Neo con carriles de colores.">
+<meta name="claude:search" content="Plan de trabajo que reparte por zonas de código el módulo de reclamos y siniestros de Neo entre un equipo pequeño que avanza en paralelo. Muestra un carril por persona con sus tareas en cuatro olas, el catálogo completo de tareas, reglas de ramas y migraciones, contratos a fijar el primer día, decisiones abiertas con su valor por defecto y el avance que ya trae la rama de renovación de pólizas. Parecido a un tablero de reparto o un diagrama de carriles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -59,6 +60,7 @@ td.id{font-weight:800;white-space:nowrap}
 .sea{background:var(--sea)}
 code{font-size:14px;overflow-wrap:anywhere}
 @media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)!important}.board .hd{display:none}.board>div{border-left:0}.board .who{background:var(--ink);color:var(--bg)}.board .who small{color:inherit;opacity:.8}.board .wl{display:block;font-size:13px;font-weight:800;color:var(--mute);margin-bottom:6px}.board .empty{display:none}}
 @media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.board .hd{display:none}.board>div{border-left:0}.board .who{background:var(--ink);color:var(--bg)}.board .who small{color:inherit;opacity:.8}.board .wl{display:block;font-size:13px;font-weight:800;color:var(--mute);margin-bottom:6px}.board .empty{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
 
@@ -81,205 +83,240 @@ header .eyebrow,.eyebrow{font-family:"Nunito","Segoe UI",system-ui,-apple-system
 <div class="neo-bar"><img src="data:image/png;base64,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" alt="Neo Insurance" width="99" height="30"><a href="../">Todos los documentos</a></div>
 
 <header class="band top"><div class="wrap">
-<h1>Colectivas y masivos: reparto del trabajo por zonas</h1>
-<p class="lead">El trabajo se reparte por <strong>zona del código</strong>, no por ola: cada zona tiene un solo dueño y nadie edita la ajena. La colectiva se construye en un módulo nuevo para no tocar el servicio de pólizas, que es el archivo más grande y más compartido. El primer día se fijan cuatro contratos para que cada persona avance contra ellos sin esperar a las demás.</p>
+<h1>Colectivas y masivos: quién hace qué en cada ola</h1>
+<p class="lead">El trabajo se reparte entre <strong>Producto, Backend, Frontend y Contabilidad y Cumplimiento</strong>. Producto decide las reglas, Backend es la única fuente de verdad de contratos, fechas e importes, Frontend captura y muestra, y Contabilidad y Cumplimiento valida que cada efecto llegue bien a los libros y a la norma. Cada ola abre fijando el contrato entre Backend y Frontend, para que ambos avancen a la vez.</p>
 <p>Este anexo desarrolla el plan por olas del documento principal y usa sus mismos identificadores de tarea y de decisión: <a href="https://leftyha.github.io/docs/colectivas-emision-masiva-neo/"><strong>Pólizas colectivas y emisión masiva individual en Neo</strong></a>.</p>
-<nav class="toc"><a href="#tablero">Tablero</a><a href="#zonas">Zonas</a><a href="#reglas">Reglas</a><a href="#contratos">Contratos</a><a href="#tareas">Tareas</a><a href="#contacto">Puntos de contacto</a><a href="#decisiones">Decisiones</a><a href="#cierre">Cierre</a></nav>
+<nav class="toc"><a href="#tablero">Tablero</a><a href="#fronteras">Fronteras</a><a href="#producto">Producto</a><a href="#backend">Backend</a><a href="#frontend">Frontend</a><a href="#contabilidad">Contabilidad y Cumplimiento</a><a href="#contratos">Contrato back–front</a><a href="#reglas">Reglas</a><a href="#cierre">Cierre</a></nav>
 </div></header>
 
 <section class="band" id="tablero"><div class="wrap">
-<div class="bar">
-<div class="seg" role="group" aria-label="Tamaño del equipo"><button id="b2" type="button" aria-pressed="true">Equipo de 2</button><button id="b3" type="button" aria-pressed="false">Equipo de 3</button></div>
-<div class="key"><span><i style="background:var(--z1)"></i>Contrato colectivo</span><span><i style="background:var(--z2)"></i>Dinero</span><span><i style="background:var(--z3)"></i>Lotes y emisión masiva</span><span><i style="background:var(--z4)"></i>Siniestros y atención</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--route)"></i>Ruta crítica</span></div>
+<div class="bar"><div class="key"><span><i style="background:var(--z2)"></i>Producto</span><span><i style="background:var(--z1)"></i>Backend</span><span><i style="background:var(--z3)"></i>Frontend</span><span><i style="background:var(--z4)"></i>Contabilidad y Cumplimiento</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--route)"></i>Ruta crítica</span></div></div>
+<div class="board" id="board" style="grid-template-columns:150px repeat(5,minmax(0,1fr))"></div>
+<p class="note">Las olas son las cinco del documento principal. Dentro de una ola, Producto entrega primero, Backend y Frontend trabajan en paralelo contra el contrato fijado, y Contabilidad y Cumplimiento valida antes de cerrarla. Los bordes morados marcan la ruta crítica: si se retrasan, se retrasa todo.</p>
+</div></section>
+
+<section class="band sea" id="fronteras"><div class="wrap">
+<h2>Fronteras entre los cuatro roles</h2>
+<p><strong>Regla base:</strong> ninguna regla de negocio vive en dos sitios. Si Frontend necesita saber una fecha efectiva, una suma o un importe, se lo pide a Backend; si Backend necesita un valor de negocio, lo toma de una decisión de Producto.</p>
+<div class="grid2" id="roles"></div>
+</div></section>
+
+<section class="band" id="producto"><div class="wrap">
+<h2>Producto: decide y entrega antes de cada ola</h2>
+<p>Cada entrega desbloquea las tareas que se indican. Las decisiones abiertas no detienen el trabajo: Backend programa el valor por defecto como parámetro y Producto lo cambia cuando el área responsable decida.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Ola</th><th>Entrega</th><th>Desbloquea</th></tr></thead><tbody id="tprod"></tbody></table></div>
+<h3 style="margin-top:24px">Decisiones que Producto gestiona</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Decisión</th><th>Decide</th><th>Valor por defecto</th><th>Afecta a</th></tr></thead><tbody id="decs"></tbody></table></div>
+<p class="note">El detalle de cada decisión está en el <a href="https://leftyha.github.io/docs/colectivas-emision-masiva-neo/#decisiones">documento principal</a>.</p>
+</div></section>
+
+<section class="band sea" id="backend"><div class="wrap">
+<h2>Backend: 23 tareas, cada una en un solo módulo</h2>
+<p>Rutas relativas a <code>apps/backend/src/modules</code>. Son las tareas del documento principal, con el mismo identificador. Cada módulo tiene un solo responsable dentro de Backend y los demás lo usan por su servicio o sus eventos.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Ola</th><th>Tarea</th><th>Módulo</th><th>Depende de</th></tr></thead><tbody id="tback"></tbody></table></div>
+<div class="grid2" style="margin-top:20px">
+<div class="panel"><h3>Cuatro módulos, sin cruces</h3><ul>
+<li><strong>Colectiva:</strong> módulo nuevo <code>collectives/</code>. No crece dentro del servicio de pólizas.</li>
+<li><strong>Lotes y emisión masiva:</strong> <code>subscription/</code>, <code>onboarding/</code> y <code>documents/generation/</code>.</li>
+<li><strong>Dinero:</strong> <code>payments/</code>, <code>receipts/</code> y un módulo nuevo de notas de crédito.</li>
+<li><strong>Siniestros y atención:</strong> <code>claims/</code> y <code>reports/</code>.</li></ul></div>
+<div class="panel"><h3>Cómo se comunican</h3><ul>
+<li>La colectiva nunca llama a pagos: publica el evento de movimiento confirmado y Dinero se suscribe para liquidar.</li>
+<li>El lote de movimientos llama al servicio de movimientos fila por fila; no escribe en sus tablas.</li>
+<li>Siniestros consulta la cobertura a una fecha por una sola firma, igual para póliza individual y certificado.</li>
+<li>El servicio de pólizas (<code>policies/service.py</code>) se edita una sola vez en todo el plan: C1, en la renovación.</li></ul></div>
 </div>
-<div class="board" id="board"></div>
-<p class="note" id="boardnote"></p>
 </div></section>
 
-<section class="band sea" id="zonas"><div class="wrap">
-<h2>Cuatro zonas, un dueño cada una</h2>
-<p>Una zona es el conjunto de archivos que solo su dueño edita. Los demás la usan a través de su servicio o de sus eventos. Con dos personas, cada una lleva dos zonas; con tres, la colectiva y los lotes tienen dueño exclusivo.</p>
-<div class="grid2" id="zonelist"></div>
+<section class="band" id="frontend"><div class="wrap">
+<h2>Frontend: 19 tareas sobre pantallas que ya existen</h2>
+<p>Rutas relativas a <code>apps/frontend/src/pages</code>. Cada tarea empieza contra el contrato de su ola, con datos de ejemplo, y se conecta cuando la tarea de Backend está integrada.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Ola</th><th>Tarea</th><th>Pantalla</th><th>Depende de</th></tr></thead><tbody id="tfront"></tbody></table></div>
 </div></section>
 
-<section class="band" id="reglas"><div class="wrap grid2">
+<section class="band sea" id="contabilidad"><div class="wrap">
+<h2>Contabilidad y Cumplimiento: valida antes de cerrar cada ola</h2>
+<p>No programa: define las cuentas y los asientos esperados, revisa los documentos contra la norma y firma la conciliación. Lo que valida se convierte en prueba automática de Backend.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Ola</th><th>Qué valida o entrega</th><th>Sobre</th></tr></thead><tbody id="tcont"></tbody></table></div>
+</div></section>
+
+<section class="band" id="contratos"><div class="wrap">
+<h2>Contrato back–front: se fija el primer día de cada ola</h2>
+<p>Medio día de trabajo conjunto. Se escriben las firmas (entradas, salidas, errores) y Backend deja una respuesta fija de ejemplo, para que Frontend no espere la implementación real.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Ola</th><th>Contrato</th><th>Lo implementa</th><th>Lo consume</th><th>Qué fija</th></tr></thead><tbody id="contracts"></tbody></table></div>
+<p class="note">En todos: el importe, la fecha efectiva y el permiso definitivos los calcula el servidor. Una operación repetida con la misma clave devuelve el resultado anterior; con la misma clave y contenido distinto, devuelve conflicto.</p>
+</div></section>
+
+<section class="band sea" id="reglas"><div class="wrap grid2">
 <div>
 <h2>Cómo se trabaja cada día</h2>
 <ol>
-<li><strong>Solo el dueño edita su zona.</strong> Si necesitas algo de otra zona, pides la función o el evento a su dueño, o lo dejas acordado como contrato.</li>
-<li><strong>Una rama corta por tarea</strong>, con nombre <code>K3a-servicio-movimientos</code>. Vive como máximo dos o tres días.</li>
-<li><strong>PR pequeños</strong>, revisados por otra persona del equipo antes de integrarse. Commits en inglés, con el estilo <code>feat(scope): ...</code> del repositorio.</li>
-<li><strong>Rebase diario</strong> contra la rama principal, antes de empezar a trabajar. Nadie hace <code>git pull</code> en paralelo mientras hay un rebase en curso.</li>
-<li><strong>Pruebas del segmento</strong> mientras se itera. Antes de cada push, <code>python -m pytest --collect-only -q</code> y la suite completa.</li>
-<li><strong>Cada ola termina integrada</strong>: todo en la principal y las pruebas en verde antes de empezar la siguiente.</li>
+<li><strong>Una rama corta por tarea</strong>, con su identificador: <code>K3-servicio-movimientos</code>, <code>F8-vista-previa-movimientos</code>. Vive como máximo dos o tres días.</li>
+<li><strong>PR pequeños</strong>, revisados por alguien de la misma disciplina. Commits en inglés, con el estilo <code>feat(scope): ...</code> del repositorio.</li>
+<li><strong>Rebase diario</strong> contra la rama principal. Nadie hace <code>git pull</code> en paralelo mientras hay un rebase en curso.</li>
+<li><strong>Backend:</strong> pruebas del módulo mientras se itera; antes de cada push, <code>python -m pytest --collect-only -q</code> y la suite completa.</li>
+<li><strong>Frontend:</strong> ESLint sobre los archivos tocados, pruebas puras con <code>node --test</code> y <code>npx vite build</code>.</li>
+<li><strong>Cada ola termina integrada</strong> y validada antes de empezar la siguiente.</li>
 </ol>
 </div>
 <div>
 <h2>Archivos que todos tocan</h2>
-<p>El servicio de pólizas (<code>policies/service.py</code>, más de 3.000 líneas), las migraciones, el catálogo de eventos contables, el registro de rutas y el menú del frontend no tienen dueño único. Para ellos:</p>
+<p>Las migraciones, el catálogo de eventos contables, el registro de rutas, el menú y las rutas del frontend, y los permisos no tienen dueño único. Para ellos:</p>
 <ul>
-<li><strong>El servicio de pólizas se edita una sola vez en todo el plan:</strong> C1, en la renovación. Lo demás se construye fuera y lo llama.</li>
 <li>Cambios en <strong>PR mínimo y separado</strong>, solo con ese archivo, que se integra el mismo día.</li>
 <li><strong>Una migración por tarea</strong>, siempre aditiva: columnas y tablas nuevas, relaciones opcionales. No se renombra ni se borra nada mientras haya ramas abiertas.</li>
-<li>Los eventos contables, rutas y permisos nuevos se <strong>añaden al final</strong> de su lista, nunca se reordenan.</li>
+<li>Los eventos contables, rutas, entradas de menú y permisos nuevos se <strong>añaden al final</strong> de su lista, nunca se reordenan.</li>
+<li>Backend y Frontend no comparten archivos: el único punto de contacto es el contrato.</li>
 <li>Avisar en el canal del equipo antes de abrir uno de estos PR.</li>
 </ul>
 </div>
 </div></section>
 
-<section class="band sea" id="contratos"><div class="wrap">
-<h2>Cuatro contratos que se fijan el primer día</h2>
-<p>Medio día de trabajo conjunto antes de programar. Se escriben las firmas (entradas, salidas, errores) y se dejan sustitutos que devuelven datos fijos, para que nadie se bloquee esperando la implementación real.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Contrato</th><th>Lo implementa</th><th>Lo usan</th><th>Qué fija</th></tr></thead><tbody id="contracts"></tbody></table></div>
-</div></section>
-
-<section class="band" id="tareas"><div class="wrap">
-<h2>Las 25 tareas y quién hace cada una</h2>
-<p>Son las 23 tareas del documento principal. C3 y K3 se parten en dos porque cada mitad toca una zona distinta. La columna «Espera» indica qué debe estar integrado antes; las decisiones abiertas (D) no bloquean, porque se implementa su valor por defecto.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>Tarea</th><th>Qué hace</th><th>Zona</th><th>2 personas</th><th>3 personas</th><th>Espera</th></tr></thead><tbody id="tasks"></tbody></table></div>
-</div></section>
-
-<section class="band sea" id="contacto"><div class="wrap">
-<h2>Dónde se cruzan los carriles</h2>
-<p>Cada cruce tiene una forma acordada de resolverse sin editar la zona ajena.</p>
-<div class="cols3" id="contacts"></div>
-</div></section>
-
-<section class="band" id="decisiones"><div class="wrap">
-<h2>Decisiones abiertas: quién espera cada una</h2>
-<p>Ninguna detiene el trabajo. Cada una se programa como parámetro con su valor por defecto; cuando el área responsable decida, solo cambia la configuración. El detalle de cada decisión está en el <a href="https://leftyha.github.io/docs/colectivas-emision-masiva-neo/#decisiones">documento principal</a>.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Decisión</th><th>Valor por defecto</th><th>Afecta a</th><th>Seguimiento</th></tr></thead><tbody id="decs"></tbody></table></div>
-</div></section>
-
-<section class="band sea" id="cierre"><div class="wrap grid2">
+<section class="band" id="cierre"><div class="wrap grid2">
+<div>
+<h2>Cómo se sabe que cada ola terminó</h2>
+<ul id="waveend"></ul>
+</div>
 <div>
 <h2>Cierre conjunto: la prueba de aceptación</h2>
-<p>Al terminar la ola 4, todo el equipo recorre de punta a punta los casos del documento principal:</p>
+<p>Al terminar la ola 5, los cuatro roles recorren de punta a punta los casos del documento principal:</p>
 <ol>
 <li>Una matriz con 100 titulares y un alta: 101 vigentes y un solo certificado nuevo.</li>
 <li>Una segunda matriz para la nueva población: padrones de 100 y 1, y 101 personas en el consolidado.</li>
-<li>Ana cambia de grupo el 1 de julio: la consulta devuelve Bs. 100.000 al 30 de junio y Bs. 150.000 al 2 de julio, también después de renovar.</li>
+<li>Ana cambia de grupo el 1 de julio: Bs. 100.000 al 30 de junio y Bs. 150.000 al 2 de julio, también después de renovar.</li>
 <li>Un lote de 100 solicitudes pasa de 98 a 100 pólizas, con una confirmación bancaria repetida.</li>
 <li>Una baja con recibo de Bs. 365 recalculado a Bs. 273, pagado en Bs. 0, 300 y 365.</li>
 <li>Dos sesiones aplican el mismo saldo: un único resultado financiero.</li>
 </ol>
-<p>Los criterios completos están en la sección de <a href="https://leftyha.github.io/docs/colectivas-emision-masiva-neo/#aceptacion">aceptación del documento principal</a>.</p>
-</div>
-<div>
-<h2>Cómo se sabe que cada ola terminó</h2>
-<ul id="waveend"></ul>
-<p class="note">Los archivos de cada zona se contrastaron con el repositorio al 11 de diciembre de 2026, bajo <code>apps/backend/src/modules</code> salvo el frontend. El módulo <code>collectives/</code> y el de notas de crédito son nuevos.</p>
+<p>Producto aprueba el recorrido, Contabilidad y Cumplimiento firma la conciliación. Los criterios completos están en la sección de <a href="https://leftyha.github.io/docs/colectivas-emision-masiva-neo/#aceptacion">aceptación del documento principal</a>.</p>
+<p class="note">Módulos y pantallas contrastados con el repositorio al 11 de diciembre de 2026. El módulo <code>collectives/</code> y el de notas de crédito son nuevos.</p>
 </div>
 </div></section>
 
 <script>
 {
-const Z={c:{name:'Contrato colectivo',c:'var(--z1)'},d:{name:'Dinero',c:'var(--z2)'},l:{name:'Lotes y emisión masiva',c:'var(--z3)'},s:{name:'Siniestros y atención',c:'var(--z4)'}};
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const zones=[
-['c','Matriz, filiales, grupos de beneficio, inscripciones, certificados versionados, movimientos, grupo familiar y renovación del padrón.','A','A','Módulo nuevo collectives/ · policies/models.py solo en C4 · core/company_scope.py en A3 · pestaña de padrón en pages/insurance/policies/'],
-['d','Cuotas y recibo de la renovación, referencia de pago única, liquidación a prorrata, nota de crédito, cuenta del tomador, compensación y devolución.','B','B','payments/ · receipts/ · módulo nuevo de notas de crédito · renew_policy en policies/service.py solo en C1 · pages/insurance/payments/'],
-['l','Lote único y bloqueado, solicitud con consentimiento, lote de contrataciones, emisión tras el pago, contrato simplificado y registro de masivos.','B','C','subscription/ · onboarding/checkout_service.py · documents/generation/ · pages/subscription/'],
-['s','Cobertura por período, avisos pendientes con plazos y reporte al tomador.','A','B','claims/ · reports/ · pages/insurance/claims/']
+const R={p:['Producto','var(--z2)'],b:['Backend','var(--z1)'],f:['Frontend','var(--z3)'],c:['Contabilidad y Cumplimiento','var(--z4)']};
+const WN=['Cimientos','Masiva individual','Colectiva','Liquidaciones y créditos','Atención y reportes'];
+const tag=(t,k)=>'<span class="tag" style="--c:'+R[k][1]+'">'+t+'</span>';
+const kind=id=>/^P\d/.test(id)?'p':/^F\d/.test(id)?'f':/^V\d/.test(id)?'c':/^D\d/.test(id)?'p':'b';
+const deps=s=>s==='—'?'—':s.split(', ').map(d=>tag(d,kind(d))).join(' ');
+const roles=[
+['p','Decide qué se vende y bajo qué reglas',['Expediente de cada producto: filiales, grupos, sumas, canal y reglas de ingreso y egreso','Textos y plantillas: certificado, contrato simplificado, consentimiento y archivos de carga','Gestiona las nueve decisiones abiertas con cada área','Aprueba cada ola con los casos de aceptación'],'No define cómo se modela ni dónde vive cada regla.'],
+['b','Única fuente de verdad de contratos, fechas e importes',['Modelos, migraciones y servicios','Fecha efectiva, plan, sumas, prorrata y saldos','Idempotencia, bloqueos y eventos contables','Generación de documentos y numeración','Pruebas unitarias y con PostgreSQL de todo lo anterior'],'No asume valores de negocio sin una decisión de Producto.'],
+['f','Captura datos y muestra resultados',['Formularios, vistas previas y bandejas','Estados por fila, causas y próximas acciones','Validación de forma: requeridos y formatos','Pruebas puras de la lógica de presentación'],'No calcula primas, fechas efectivas ni saldos, y no decide permisos.'],
+['c','Valida libros y norma',['Cuentas y asientos esperados de cada evento','Revisión de documentos contra las providencias de SUDEASEG','Conciliación de padrón, recibos y contabilidad','Firma el cierre financiero de cada ola'],'No programa ni cambia reglas de producto.']
 ];
-document.getElementById('zonelist').innerHTML=zones.map(z=>`<div class="panel" style="border-top:5px solid ${Z[z[0]].c}"><h3>${Z[z[0]].name}</h3><p>${z[1]}</p><p><strong>Dueño:</strong> persona ${z[2]} con dos · persona ${z[3]} con tres</p><p style="margin:0;font-size:14px;color:var(--mute)"><code>${esc(z[4])}</code></p></div>`).join('');
-const contracts=[
-['Servicio de movimientos','Colectiva (K3a)','Dinero (L1), Lotes (K3b)','Vista previa y confirmación. Recibe matriz, persona, tipo de movimiento, fecha del hecho, de notificación y clave de operación; devuelve fecha efectiva, tramo, versión de certificado y variación de prima. Repetir la clave devuelve el mismo resultado. Al confirmar publica el evento de movimiento confirmado.'],
-['Liquidación del movimiento','Dinero (L1, L2)','Colectiva (K3a, K5)','Se suscribe al evento de movimiento confirmado: la colectiva nunca llama a pagos. Recibe recibo y período de origen, prima anterior y nueva; deja deuda ajustada, saldo a favor y nota de crédito, con su evento contable.'],
-['Cobertura a una fecha','Colectiva (K2) para certificados · Siniestros (C2) para pólizas individuales','Siniestros (A1), reporte (A2)','Recibe póliza o certificado, persona y fecha; devuelve plan, revisión, suma por cobertura y estado. El tramo incluye su primer día y excluye el de cierre. Una sola firma para ambas modalidades.'],
-['Fila de lote','Lotes (M2)','Lotes (M3), Colectiva vía K3b','Tipo de operación, clave estable por fila y estados: pendiente, en corrección, pago por conciliar, emitida y entrega pendiente, con causa y responsable. Cada tipo registra su procesador sin editar el lector de archivos.']
+document.getElementById('roles').innerHTML=roles.map(r=>'<div class="panel" style="border-top:5px solid '+R[r[0]][1]+'"><h3>'+R[r[0]][0]+'</h3><p>'+r[1]+'</p><ul>'+r[2].map(x=>'<li>'+x+'</li>').join('')+'</ul><p style="font-size:14px;color:var(--mute)">'+r[3]+'</p></div>').join('');
+// id, short, what, ola, deps, place, critical
+const PR=[
+['P1','Expediente de las modalidades','Empresas comprendidas, grupos de beneficio, sumas, canal, reglas de ingreso y egreso y tratamiento de pagos, para los productos con los que se empieza.',1,'K1, M2'],
+['P2','Textos del masivo','Contrato simplificado, texto de consentimiento, plantilla del archivo de solicitudes y mensajes de cada causa de pendiente.',2,'M1, M4, F3, F5'],
+['P3','Plantillas de la colectiva','Certificado, cuadro o nómina consolidada, plantilla del archivo de movimientos y regla familiar por producto.',3,'K4, K6, F8, F9'],
+['P4','Reglas de créditos','Cuándo procede compensar, devolver o reservar un saldo, quién autoriza y qué ve el tomador.',4,'L4, F12, F14'],
+['P5','Atención al tomador','Motivos de aviso pendiente, plazos por producto y contenido del reporte al tomador.',5,'A1, A2, F16, F18']
 ];
-document.getElementById('contracts').innerHTML=contracts.map(c=>`<tr><td><strong>${c[0]}</strong></td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join('');
-// id, short, what, zone, owner2, wave2, owner3, wave3, waits, critical
-const T=[
-['C4','Tipo de póliza','Distingue individual, matriz y certificado, con número de versión. Migración aditiva.','c','A',1,'A',1,'—',1],
-['K1','Matriz, filiales y grupos','Matriz con su nexo, filiales con RIF, grupos de beneficio con su plan y opción de suma, y regla de asignación.','c','A',1,'A',1,'C4 · D1',1],
-['K2','Inscripción y certificado','Inscripción de titulares con certificado versionado: plan, revisión y suma por cobertura en cada versión.','c','A',2,'A',2,'K1',1],
-['A3','Acceso por ámbito','Acceso a padrón y expedientes por rol y por ámbito de tomador y canal.','c','A',2,'A',2,'K1',0],
-['K3a','Servicio de movimientos','Alta, baja y cambio con sus tres fechas, vista previa del efecto en prima y repetición segura.','c','A',3,'A',3,'K2 · D3',1],
-['K4','Documentos del certificado','Certificado, cuadro o nómina consolidada y constancia de entrega por el tomador.','c','A',3,'A',3,'K2 · D5',0],
-['K6','Grupo familiar','Regla por producto y grupo, alta y baja de familiares, y efecto del cambio o salida del titular.','c','A',4,'A',4,'K3a',0],
-['K5','Renovación colectiva','Padrón propuesto con altas, bajas y cambios; el anterior queda consultable.','c','A',4,'A',4,'C1, K3a · D4',0],
-['L5','Conversión a individual','Ofrecimiento de conversión en cada baja, con su ventana de 30 días y su constancia.','c','A',4,'A',4,'K3a',0],
-['C1','Renovación completa','La renovación genera las cuotas del nuevo período y lleva su recibo a contabilidad.','d','B',1,'B',1,'—',0],
-['C3b','Referencia de pago única','Restricción única sobre la referencia de pago en su ámbito.','d','B',1,'B',1,'—',0],
-['L2','Nota de crédito','Nota de crédito contra el recibo original, con su evento contable.','d','B',2,'B',2,'Contrato · D7',0],
-['L3','Cuenta del tomador','Cargos, ajustes, aplicaciones y devoluciones por tomador.','d','B',2,'B',3,'L2',0],
-['L4','Compensación y devolución','Compensación autorizada, devolución y saldo reservado para renovación, sin doble aplicación.','d','B',3,'B',3,'L3 · D6',0],
-['L1','Liquidación a prorrata','Prima devengada frente a facturada y pagada, al confirmarse cada movimiento.','d','B',4,'B',4,'K3a',1],
-['C3a','Lote único y bloqueado','Restricción única sobre la huella del archivo y bloqueo del lote al ejecutarlo.','l','B',1,'C',1,'—',0],
-['M1','Solicitud con consentimiento','Versión de condiciones aceptada y evidencia del origen de la solicitud.','l','B',1,'C',1,'—',0],
-['M2','Lote de contrataciones','Validación por fila y pendientes con causa y responsable.','l','B',2,'C',2,'C3a',0],
-['M3','Emisión tras el pago','Cada fila conciliada pasa por la emisión individual y obtiene póliza, cuotas y recibo.','l','B',3,'C',3,'M1, M2, C3b · D9',0],
-['M4','Contrato simplificado','Documento con su contenido mínimo y acceso electrónico.','l','B',3,'C',3,'M3',0],
-['M5','Registro de masivos','Registro de productos masivos, estadísticas y ramo contable propio.','l','B',4,'C',4,'M3 · D8',0],
-['K3b','Lote de movimientos','Movimientos colectivos por archivo, que llaman al servicio de movimientos fila por fila.','l','B',4,'C',4,'K3a, M2',0],
-['C2','Cobertura por período','El siniestro se valida contra la vigencia que contenía la fecha de ocurrencia.','s','A',1,'B',1,'—',0],
-['A1','Avisos pendientes','Aviso con motivo, responsable y días restantes del plazo.','s','A',3,'B',2,'C2',0],
-['A2','Reporte al tomador','Población y casos con fecha de corte; reservas separadas de lo pagado.','s','A',4,'B',4,'A1, K2',0]
+const BK=[
+['C1','Renovación completa','La renovación genera las cuotas del nuevo período y lleva su recibo a contabilidad.',1,'—','policies/service.py, payments/',0],
+['C2','Cobertura por período','El siniestro se valida contra la vigencia que contenía la fecha de ocurrencia.',1,'—','claims/',0],
+['C3','Unicidad y bloqueo','Restricción única en la huella del archivo y en la referencia de pago; bloqueo del lote al ejecutarlo.',1,'—','subscription/, payments/',0],
+['C4','Tipo de póliza','Distingue individual, matriz y certificado, con número de versión.',1,'—','policies/models.py',1],
+['M1','Solicitud con consentimiento','Versión de condiciones aceptada y evidencia del origen de la solicitud.',2,'P2','subscription/',0],
+['M2','Lote de contrataciones','Validación por fila y pendientes con causa y responsable.',2,'C3, P1','subscription/',0],
+['M3','Emisión tras el pago','Cada fila conciliada pasa por la emisión individual y obtiene póliza, cuotas y recibo.',2,'M1, M2, D9','subscription/, onboarding/',0],
+['M4','Contrato simplificado','Documento con su contenido mínimo y acceso electrónico.',2,'M3, P2','documents/generation/',0],
+['M5','Registro de masivos','Registro de productos masivos, estadísticas y ramo contable propio.',2,'M3, D8','subscription/, accounting/',0],
+['K1','Matriz, filiales y grupos','Matriz con su nexo, filiales con RIF, grupos de beneficio con su plan y opción de suma, y regla de asignación.',3,'C4, P1, D1','collectives/',1],
+['K2','Inscripción y certificado','Inscripción de titulares con certificado versionado: plan, revisión y suma por cobertura.',3,'K1','collectives/',1],
+['K3','Movimientos','Alta, baja y cambio con sus tres fechas, vista previa del efecto en prima, repetición segura y carga por archivo.',3,'K2, M2, D3','collectives/, subscription/',1],
+['K4','Documentos del certificado','Certificado, cuadro o nómina consolidada y constancia de entrega por el tomador.',3,'K2, P3, D5','documents/generation/',0],
+['K5','Renovación colectiva','Padrón propuesto con altas, bajas y cambios; el anterior queda consultable.',3,'C1, K3, D4','collectives/',0],
+['K6','Grupo familiar','Regla por producto y grupo, alta y baja de familiares, y efecto del cambio o salida del titular.',3,'K2, K3, P3','collectives/',0],
+['L1','Liquidación a prorrata','Prima devengada frente a facturada y pagada, al confirmarse cada movimiento.',4,'K3','payments/',1],
+['L2','Nota de crédito','Nota de crédito contra el recibo original, con su evento contable.',4,'L1, D7','notas de crédito, accounting/',0],
+['L3','Cuenta del tomador','Cargos, ajustes, aplicaciones y devoluciones por tomador.',4,'L2','payments/',0],
+['L4','Compensación y devolución','Compensación autorizada, devolución y saldo reservado para renovación, sin doble aplicación.',4,'L3, P4, D6','payments/',0],
+['L5','Conversión a individual','Ofrecimiento de conversión en cada baja, con su ventana de 30 días y su constancia.',4,'K3','collectives/',0],
+['A1','Avisos pendientes','Aviso con motivo, responsable y días restantes del plazo.',5,'C2, P5','claims/',0],
+['A2','Reporte al tomador','Población y casos con fecha de corte; reservas separadas de lo pagado.',5,'A1, K2','reports/',0],
+['A3','Acceso por ámbito','Acceso a padrón y expedientes por rol y por ámbito de tomador y canal.',5,'K1','core/company_scope.py',0]
 ];
-const zn=k=>Z[k];
-document.getElementById('tasks').innerHTML=T.map(t=>`<tr><td class="id">${t[0]}</td><td>${t[2]}</td><td><span class="tag" style="--c:${zn(t[3]).c}">${zn(t[3]).name}</span></td><td>${t[4]} · ola ${t[5]}</td><td>${t[6]} · ola ${t[7]}</td><td>${t[8]}</td></tr>`).join('');
-const P={2:{people:[['A','Colectiva','Contrato colectivo, siniestros y atención'],['B','Dinero y lotes','Dinero, lotes y emisión masiva']],
-note:'Con dos personas, A lleva 12 tareas y B 13. A toma siniestros porque consume la cobertura a una fecha que ella misma construye; B toma los lotes porque la emisión masiva termina en cuotas, recibos y pagos, que ya son su zona.',
-contacts:[
-['L1 espera a K3a','B construye primero la nota de crédito y la cuenta del tomador contra el contrato de liquidación. L1 entra en la ola 4, cuando el servicio de movimientos ya publica su evento.'],
-['K3 se parte en dos','El servicio de movimientos (K3a) es de A; el lote que lo alimenta por archivo (K3b) es de B y solo lo llama.'],
-['K4 usa el motor de documentos','A añade la plantilla y el adaptador del certificado como archivos nuevos. El motor de generación es de B y no se edita.'],
-['K5 necesita la renovación de B','La renovación colectiva llama a la renovación ya corregida en C1; A no edita el servicio de pólizas.'],
-['A2 lee el padrón y los pagos','El reporte al tomador consulta ambos por sus servicios. No une tablas de otra zona.'],
-['C3 se parte en dos','Las dos restricciones únicas son de B, pero van en migraciones separadas porque tocan módulos distintos.']]},
-3:{people:[['A','Colectiva','Contrato colectivo'],['B','Dinero y siniestros','Dinero, siniestros y atención'],['C','Lotes','Lotes y emisión masiva']],
-note:'Con tres personas, A y B llevan 9 tareas y C lleva 7. C arranca con el lote y el consentimiento, que no dependen de nadie, y en la ola 4 apoya la preparación de la prueba de aceptación.',
-contacts:[
-['L1 espera a K3a','B avanza con la nota de crédito, la cuenta y la compensación contra el contrato de liquidación. L1 entra en la ola 4, cuando A ya publica el evento de movimiento confirmado.'],
-['K3b une dos zonas','C escribe el lote de movimientos; A revisa el PR, porque cada fila llama a su servicio.'],
-['M3 necesita la referencia única de B','C emite contra la firma de aplicar pago; la restricción de C3b ya está integrada desde la ola 1.'],
-['K4 usa el motor de documentos','A añade la plantilla y el adaptador del certificado como archivos nuevos. El motor es de C y no se edita.'],
-['A1 y A2 consultan la cobertura de A','B usa la firma de cobertura a una fecha con un sustituto hasta que K2 esté integrado; después solo quita el sustituto.'],
-['K5 necesita la renovación de B','La renovación colectiva llama a la renovación corregida en C1; A no edita el servicio de pólizas.']]}};
-const waveEnd=[
-'Ola 1: una póliza renovada tiene cuotas y recibo contable del nuevo período; un siniestro de un período anterior se valida contra su vigencia; la base rechaza un archivo o una referencia de pago repetidos; existe una matriz con dos filiales y dos grupos.',
-'Ola 2: cada titular tiene su certificado versión 1 con plan, revisión y sumas; un lote de 100 solicitudes muestra sus pendientes con causa y responsable; una nota de crédito de prueba llega a contabilidad.',
-'Ola 3: un cambio de grupo devuelve la suma correcta antes y después de su fecha efectiva; 98 de 100 solicitudes se emiten tras conciliar el pago; un crédito de Bs. 120 se aplica a un cargo de Bs. 200 una sola vez.',
-'Ola 4: una baja se liquida en sus tres estados de pago; un familiar entra sin alterar otro certificado; el lote de movimientos deja 101 titulares sin duplicar; el tomador ve su reporte con fecha de corte.'];
-document.getElementById('waveend').innerHTML=waveEnd.map(w=>`<li>${w}</li>`).join('');
-const decs=[
-['D1','Ramo y productos con los que se empieza','Una aseguradora y dos productos aprobados de un mismo ramo','K1','A'],
-['D2','Si el masivo colectivo entra en el alcance','Solo masivo individual','M2, M3','B con 2 · C con 3'],
-['D3','Plazo para notificar movimientos y efecto de la notificación tardía','30 días continuos; después, efecto desde la notificación','K3a','A'],
-['D4','Número de póliza en la renovación','Se conserva y se identifica el período','K5','A'],
-['D5','Medio de entrega del certificado y su constancia','Enlace de entrega al tomador y constancia por titular','K4','A'],
-['D6','Comisión del intermediario en las devoluciones','Devolución neta de comisión cuando el tomador termina el contrato','L4','B'],
-['D7','Moneda de notas de crédito y saldos','La moneda del contrato; sin aplicación entre monedas','L2, L4','B'],
-['D8','Canales de venta del masivo','Venta directa e intermediarios','M5','B con 2 · C con 3'],
-['D9','Meta de tiempo desde el pago hasta el documento','Se fija con la primera medición, al cerrar la ola 3','M3, M4','B con 2 · C con 3']
+const FR=[
+['F1','Renovación con su recibo','Cuotas y recibo del nuevo período en el detalle y el historial de la póliza.',1,'C1','insurance/policies/',0],
+['F2','Tipo de póliza en el listado','Filtro y etiqueta de individual, matriz y certificado.',1,'C4','insurance/policies/',0],
+['F3','Carga del lote','Selección explícita de operación, plantilla por flujo y resumen previo («100 contrataciones»).',2,'M2, P2','subscription/',0],
+['F4','Detalle por fila','Causa, responsable, próxima acción, reintento selectivo y consulta de entrega sin volver a emitir.',2,'M2, M3','subscription/',0],
+['F5','Consentimiento en la solicitud','Versión aceptada y evidencia, visibles en la solicitud.',2,'M1, P2','subscription/',0],
+['F6','Configuración de la matriz','Filiales, grupos de beneficio, plan de cada grupo y regla de asignación, con desglose de sumas.',3,'K1','insurance/policies/',1],
+['F7','Padrón a fecha de corte','Titulares y familiares con filtros por filial y grupo.',3,'K2','insurance/policies/',0],
+['F8','Vista previa de movimientos','Quién entra, quién sale, fecha efectiva, efecto en prima y filas que exigen corrección o Suscripción.',3,'K3, P3','insurance/policies/',1],
+['F9','Versiones del certificado','Historial, descarga y constancia de entrega por titular.',3,'K4','insurance/policies/',0],
+['F10','Grupo familiar','Alta y baja de familiares desde el titular, con el efecto por persona.',3,'K6','insurance/policies/',0],
+['F11','Renovación colectiva','Padrón propuesto y diferencias frente al período anterior.',3,'K5','insurance/policies/',0],
+['F12','Cuenta del tomador','Detalle por recibo y movimiento: cargos, ajustes, aplicaciones y devoluciones.',4,'L3, P4','insurance/payments/',0],
+['F13','Vista previa de la liquidación','Distingue ajuste de deuda, saldo reembolsable y monto por cobrar.',4,'L1, L2','insurance/payments/',0],
+['F14','Aplicar, devolver y revertir','Acciones según permiso, con saldo inicial, importe aplicado y remanente.',4,'L4, P4','insurance/payments/',0],
+['F15','Ofrecimiento de conversión','Aviso en la baja y seguimiento de la ventana de 30 días.',4,'L5','insurance/policies/',0],
+['F16','Bandeja de avisos pendientes','Por antigüedad y causa, con días restantes del plazo.',5,'A1, P5','insurance/claims/',0],
+['F17','Cobertura a la fecha del hecho','Plan, sumas y estado vigentes el día del siniestro, en el detalle del caso.',5,'C2, K2','insurance/claims/',0],
+['F18','Reporte al tomador','Avisados, en evaluación, pagados y cerrados, con fecha de corte.',5,'A2, P5','reports/',0],
+['F19','Vistas por ámbito','Cada usuario ve solo los tomadores y canales autorizados.',5,'A3','transversal',0]
 ];
-document.getElementById('decs').innerHTML=decs.map(d=>`<tr><td class="id">${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td>${d[4]}</td></tr>`).join('');
-const board=document.getElementById('board'),b2=document.getElementById('b2'),b3=document.getElementById('b3');
-function render(n){
-  const p=P[n],oi=n==2?4:6,wi=n==2?5:7;
-  let h='<div class="hd">Persona</div>'+[1,2,3,4].map(w=>`<div class="hd">Ola ${w}</div>`).join('');
-  for(const [id,role,sub] of p.people){
-    h+=`<div class="who">${id} · ${esc(role)}<small>${esc(sub)}</small></div>`;
-    for(const w of [1,2,3,4]){
-      const ts=T.filter(t=>t[oi]===id&&t[wi]===w);
-      let extra='';
-      if(n==3&&id==='C'&&w===4)extra='<span class="chip" style="--c:var(--z3)"><b>Prueba de aceptación</b>Preparar los seis recorridos del cierre</span>';
-      const body=ts.map(t=>{const dep=t[8].split(' · ')[0];return `<span class="chip${t[9]?' crit':''}" style="--c:${zn(t[3]).c}"><b>${t[0]} ${esc(t[1])}</b>${dep!=='—'&&!/^D\d+$/.test(dep)?`<span class="dep">espera ${esc(dep)}</span>`:''}</span>`}).join('')+extra;
-      h+=`<div class="${body?'':'empty'}"><span class="wl">Ola ${w}</span>${body}</div>`;
-    }
+const CC=[
+['V1','Recibo de renovación','Cuentas y asiento esperado del recibo de cada nuevo período; apertura por modalidad individual o colectiva.',1,'C1, C4'],
+['V2','Masivo conforme a la norma','Contrato simplificado y consentimiento frente a la Providencia SAA-01-0517-2024; ramo contable propio y contenido de las estadísticas.',2,'M1, M4, M5'],
+['V3','Certificado conforme a la norma','Contenido mínimo del certificado y reglas de ingreso y egreso frente a la Providencia SAA-01-0506-2024.',3,'K3, K4'],
+['V4','Asientos de créditos','Asientos de nota de crédito, aplicación, devolución y reverso; formato fiscal de la nota de crédito.',4,'L2, L3, L4'],
+['V5','Conciliación de una baja','La liquidación cuadra con recibo y contabilidad a la precisión de la moneda, en sus tres estados de pago.',4,'L1'],
+['V6','Plazos y conciliación final','Plazos legales visibles en cada aviso; conciliación de padrón, recibos y contabilidad.',5,'A1, A2']
+];
+const row=(t,cols)=>'<tr><td class="id">'+t[0]+'</td><td>'+t[3]+'</td><td><strong>'+t[1]+'.</strong> '+t[2]+'</td>'+cols+'</tr>';
+document.getElementById('tprod').innerHTML=PR.map(t=>row(t,'<td>'+deps(t[4])+'</td>')).join('');
+document.getElementById('tback').innerHTML=BK.map(t=>row(t,'<td><code>'+t[5]+'</code></td><td>'+deps(t[4])+'</td>')).join('');
+document.getElementById('tfront').innerHTML=FR.map(t=>row(t,'<td><code>'+t[5]+'</code></td><td>'+deps(t[4])+'</td>')).join('');
+document.getElementById('tcont').innerHTML=CC.map(t=>row(t,'<td>'+deps(t[4])+'</td>')).join('');
+const rowsB=[['p',PR,'Decide y entrega'],['b',BK,'Reglas, datos y eventos'],['f',FR,'Pantallas y vistas previas'],['c',CC,'Valida libros y norma']];
+let h='<div class="hd">Rol</div>'+WN.map((w,i)=>'<div class="hd">Ola '+(i+1)+' · '+w+'</div>').join('');
+for(const [k,list,sub] of rowsB){
+  h+='<div class="who">'+R[k][0]+'<small>'+sub+'</small></div>';
+  for(let w=1;w<=5;w++){
+    const body=list.filter(t=>t[3]===w).map(t=>'<span class="chip'+(t[6]?' crit':'')+'" style="--c:'+R[k][1]+'"><b>'+t[0]+'</b>'+t[1]+'</span>').join('');
+    h+='<div class="'+(body?'':'empty')+'"><span class="wl">Ola '+w+' · '+WN[w-1]+'</span>'+body+'</div>';
   }
-  board.innerHTML=h;
-  document.getElementById('boardnote').textContent=p.note+' Los bordes morados marcan la ruta crítica: si se retrasan, se retrasa todo.';
-  document.getElementById('contacts').innerHTML=p.contacts.map(c=>`<div class="panel"><h3>${esc(c[0])}</h3><p style="margin:0">${esc(c[1])}</p></div>`).join('');
-  b2.setAttribute('aria-pressed',n==2);b3.setAttribute('aria-pressed',n==3);
-  try{localStorage.setItem('reparto-colectivas-n',n)}catch(e){}
 }
-b2.addEventListener('click',()=>render(2));
-b3.addEventListener('click',()=>render(3));
-let start=2;try{if(localStorage.getItem('reparto-colectivas-n')==='3')start=3}catch(e){}
-render(start);
+document.getElementById('board').innerHTML=h;
+const decs=[
+['D1','Ramo y productos con los que se empieza','Gerencia y aseguradora','Una aseguradora y dos productos aprobados de un mismo ramo','K1'],
+['D2','Si el masivo colectivo entra en el alcance','Gerencia y Suscripción','Solo masivo individual','M2, M3'],
+['D3','Plazo para notificar movimientos y efecto de la notificación tardía','Suscripción','30 días continuos; después, efecto desde la notificación','K3, F8'],
+['D4','Número de póliza en la renovación','Aseguradora','Se conserva y se identifica el período','K5'],
+['D5','Medio de entrega del certificado y su constancia','Operaciones y Cumplimiento','Enlace de entrega al tomador y constancia por titular','K4, F9'],
+['D6','Comisión del intermediario en las devoluciones','Contabilidad','Devolución neta de comisión cuando el tomador termina el contrato','L4, V4'],
+['D7','Moneda de notas de crédito y saldos','Contabilidad y Tesorería','La moneda del contrato; sin aplicación entre monedas','L2, L4'],
+['D8','Canales de venta del masivo','Gerencia y Cumplimiento','Venta directa e intermediarios','M5, V2'],
+['D9','Meta de tiempo desde el pago hasta el documento','Operaciones y aseguradora','Se fija con la primera medición, al cerrar la ola 2','M3, F4']
+];
+document.getElementById('decs').innerHTML=decs.map(d=>'<tr><td class="id">'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[2]+'</td><td>'+d[3]+'</td><td>'+deps(d[4])+'</td></tr>').join('');
+const contracts=[
+[1,'Renovación con su período','C1','F1','Cuotas, recibo y número de período de cada renovación en el detalle de la póliza.'],
+[2,'Lote y sus filas','M2, M3','F3, F4','Tipo de operación, clave estable por fila y estados: pendiente, en corrección, pago por conciliar, emitida y entrega pendiente, con causa, responsable y próxima acción.'],
+[2,'Solicitud con consentimiento','M1','F5','Versión de condiciones aceptada, fecha, canal y evidencia.'],
+[3,'Configuración de la matriz','K1','F6','Filiales, grupos, plan y opción de suma de cada grupo y regla de asignación; errores de regla ambigua o ausente.'],
+[3,'Padrón a una fecha','K2','F7, F10','Titulares y familiares vigentes en la fecha pedida, con filial, grupo, plan y sumas.'],
+[3,'Vista previa y confirmación de movimientos','K3','F8','La vista previa devuelve elegibilidad, fecha efectiva, grupo, variación de prima y documento resultante. La confirmación recibe la clave de operación y la versión revisada.'],
+[3,'Versiones del certificado','K4','F9','Lista de versiones con su vigencia, documento emitido y constancia de entrega.'],
+[4,'Liquidación y cuenta del tomador','L1, L2, L3','F12, F13','Prima original, devengada y pagada, ajuste, deuda y saldo; movimientos de la cuenta con su origen.'],
+[4,'Aplicación de saldo','L4','F14','Saldo disponible, obligación de destino, importe aplicado y remanente; conflicto si otra sesión ya lo aplicó.'],
+[5,'Aviso y cobertura a una fecha','A1, C2','F16, F17','Aviso con motivo, responsable, fecha de recepción y días restantes; plan, sumas y estado vigentes el día del hecho.'],
+[5,'Reporte al tomador','A2, A3','F18, F19','Población y casos por estado con fecha de corte, limitados al ámbito del usuario.']
+];
+document.getElementById('contracts').innerHTML=contracts.map(c=>'<tr><td>'+c[0]+'</td><td><strong>'+c[1]+'</strong></td><td>'+deps(c[2])+'</td><td>'+deps(c[3])+'</td><td>'+c[4]+'</td></tr>').join('');
+const waveEnd=[
+'Ola 1: una póliza renovada muestra cuotas y recibo contable del nuevo período; un siniestro de un período anterior se valida contra su vigencia; la base rechaza un archivo o una referencia de pago repetidos.',
+'Ola 2: un lote de 100 solicitudes emite 98 pólizas y deja dos pendientes con causa y responsable; al resolverlas llega a 100 sin duplicar, y cada póliza tiene su consentimiento y su contrato simplificado.',
+'Ola 3: una matriz con dos filiales y dos grupos emite certificados con plan, revisión y sumas; un cambio de grupo devuelve la suma correcta antes y después de su fecha efectiva; un familiar entra sin alterar otro certificado.',
+'Ola 4: una baja se liquida en sus tres estados de pago; un crédito de Bs. 120 se aplica a un cargo de Bs. 200 una sola vez; cada asiento cuadra con su recibo.',
+'Ola 5: un aviso recibido antes de resolver una inclusión conserva su fecha y se decide con la cobertura del día del hecho; el tomador ve su reporte con fecha de corte y solo su población.'];
+document.getElementById('waveend').innerHTML=waveEnd.map(w=>'<li>'+w+'</li>').join('');
 }
 </script>
 </body>
