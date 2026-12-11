@@ -85,7 +85,7 @@ code{font:500 14px "IBM Plex Mono",ui-monospace,monospace;overflow-wrap:anywhere
 <header class="band top"><div class="wrap">
 <h1>Pólizas colectivas y emisión masiva individual en Neo</h1>
 <p class="lead">Son dos contratos distintos que pueden nacer del mismo archivo. En la <strong>colectiva</strong>, la empresa contrata una matriz y cada titular incorporado recibe un certificado. En la <strong>masiva individual</strong>, cada contratación aceptada y pagada genera una póliza propia. Con 100 altas válidas, el primer flujo produce una matriz y 100 certificados, y el segundo, 100 pólizas independientes.</p>
-<p>Neo ya emite y cobra pólizas individuales, tiene catálogo de planes y carga lotes. Se construyen la matriz con sus certificados, los movimientos de alta y baja, la emisión por lote de contrataciones nuevas y el circuito de liquidación, nota de crédito y saldo del tomador. <strong>Se pide a gerencia aprobar el alcance, la secuencia de cinco olas y los responsables.</strong></p>
+<p>Neo ya emite y cobra pólizas individuales, tiene catálogo de planes y carga lotes. Se construyen la matriz con sus certificados, los movimientos de alta y baja, la emisión por lote de contrataciones nuevas y el circuito de liquidación, nota de crédito y saldo del tomador. <strong>Se pide a gerencia aprobar el alcance y la secuencia de cinco olas.</strong></p>
 <div class="strips">
  <div class="strip"><div><h3>Un archivo, 100 altas válidas</h3><small>La entrada es la misma en ambos casos</small></div><div class="cells" id="c0"></div></div>
  <div class="strip" style="--c:var(--z1)"><div><h3>Colectiva</h3><small>1 matriz y 100 certificados</small></div><div><div class="matriz">Matriz COL-001 · un contrato con el tomador</div><div class="cells" id="c1"></div></div></div>
@@ -350,8 +350,8 @@ code{font:500 14px "IBM Plex Mono",ui-monospace,monospace;overflow-wrap:anywhere
 
 <section class="band" id="decisiones"><div class="wrap">
 <h2>Decisiones abiertas: se programa el valor por defecto</h2>
-<p>Ninguna detiene el trabajo. Cada una se implementa como parámetro con el valor recomendado; cuando el área responsable decida, solo cambia la configuración.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Decisión</th><th>Decide</th><th>Valor por defecto</th><th>Afecta a</th></tr></thead><tbody id="decs"></tbody></table></div>
+<p>Ninguna detiene el trabajo. Cada una se implementa como parámetro con el valor recomendado; cuando Producto decida, solo cambia la configuración.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Decisión</th><th>Valor por defecto</th><th>Afecta a</th></tr></thead><tbody id="decs"></tbody></table></div>
 </div></section>
 
 <section class="band sea" id="referencias"><div class="wrap grid2">
@@ -424,7 +424,7 @@ const W=[
 ['Liquidaciones y créditos','var(--route)','Contabilidad y Tesorería','Prorrata, nota de crédito, cuenta del tomador, compensación y devolución.'],
 ['Atención y reportes','var(--mute)','Operaciones y Siniestros','Avisos pendientes con plazos, reporte al tomador y acceso por ámbito.']
 ];
-document.getElementById('waves').innerHTML=W.map((w,i)=>'<div class="panel" style="border-top:5px solid '+w[1]+'"><h3>Ola '+(i+1)+' · '+w[0]+'</h3><p>'+w[3]+'</p><p style="font-size:14px;color:var(--mute)"><strong>Responsable:</strong> '+w[2]+'</p></div>').join('')+'<div class="panel"><h3>Antes de la ola 1</h3><p>Suscripción, Cumplimiento y Contabilidad acuerdan el expediente de ambas modalidades: empresas comprendidas, grupos, sumas, canal, reglas de ingreso y egreso, tratamiento de pagos y formato de los documentos.</p></div>';
+document.getElementById('waves').innerHTML=W.map((w,i)=>'<div class="panel" style="border-top:5px solid '+w[1]+'"><h3>Ola '+(i+1)+' · '+w[0]+'</h3><p>'+w[3]+'</p></div>').join('')+'<div class="panel"><h3>Quién hace cada tarea</h3><p>Producto, como dueño del producto, toma las decisiones de negocio y entrega el expediente de cada modalidad antes de la ola 1. Backend y Frontend construyen. El reparto completo está en el <a href="https://leftyha.github.io/docs/reparto-colectivas-masivos-neo/">anexo de reparto del trabajo</a>.</p></div>';
 const T=[
 ['C1','Renovación completa: genera las cuotas del nuevo período y lleva su recibo a contabilidad.',1,'—'],
 ['C2','Cobertura por período: el siniestro se valida contra la vigencia que contenía la fecha de ocurrencia.',1,'—'],
@@ -462,7 +462,7 @@ const D=[
 ['D8','Canales de venta del masivo','Gerencia y Cumplimiento','Venta directa e intermediarios; canales alternativos tras leer SAA-01-0519-2024','M5'],
 ['D9','Meta de tiempo desde el pago hasta el documento disponible','Operaciones y aseguradora','Se fija al cerrar la ola 2, con la primera medición','M3, M4']
 ];
-document.getElementById('decs').innerHTML=D.map(d=>'<tr><td class="id">'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[2]+'</td><td>'+d[3]+'</td><td>'+d[4]+'</td></tr>').join('');
+document.getElementById('decs').innerHTML=D.map(d=>'<tr><td class="id">'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[3]+'</td><td>'+d[4]+'</td></tr>').join('');
 }
 </script>
 </body>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reparto colectivas y masivos</title>
-<meta name="claude:search" content="Anexo de reparto del trabajo para implementar pólizas colectivas y emisión masiva individual en Neo, dividido entre Producto, Backend, Frontend y Contabilidad y Cumplimiento. Tablero por rol y ola, fronteras entre roles, tareas con dependencias, contrato back-front por ola, reglas de trabajo y cierre. Enlaza al documento principal. Formato Neo con carriles de colores.">
+<meta name="claude:search" content="Anexo de reparto del trabajo para implementar pólizas colectivas y emisión masiva individual en Neo, dividido entre Producto, Backend y Frontend. Tablero por rol y ola, fronteras entre roles, tareas con dependencias, contrato back-front por ola, reglas de trabajo y cierre. Enlaza al documento principal. Formato Neo con carriles de colores.">
 <meta name="claude:search" content="Plan de trabajo que reparte por zonas de código el módulo de reclamos y siniestros de Neo entre un equipo pequeño que avanza en paralelo. Muestra un carril por persona con sus tareas en cuatro olas, el catálogo completo de tareas, reglas de ramas y migraciones, contratos a fijar el primer día, decisiones abiertas con su valor por defecto y el avance que ya trae la rama de renovación de pólizas. Parecido a un tablero de reparto o un diagrama de carriles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -84,29 +84,29 @@ header .eyebrow,.eyebrow{font-family:"Nunito","Segoe UI",system-ui,-apple-system
 
 <header class="band top"><div class="wrap">
 <h1>Colectivas y masivos: quién hace qué en cada ola</h1>
-<p class="lead">El trabajo se reparte entre <strong>Producto, Backend, Frontend y Contabilidad y Cumplimiento</strong>. Producto decide las reglas, Backend es la única fuente de verdad de contratos, fechas e importes, Frontend captura y muestra, y Contabilidad y Cumplimiento valida que cada efecto llegue bien a los libros y a la norma. Cada ola abre fijando el contrato entre Backend y Frontend, para que ambos avancen a la vez.</p>
+<p class="lead">El trabajo se reparte entre <strong>Producto, Backend y Frontend</strong>. Producto es el dueño del producto y toma las decisiones de negocio. Backend es la única fuente de verdad de contratos, fechas e importes. Frontend captura y muestra. Cada ola abre fijando el contrato entre Backend y Frontend, para que ambos avancen a la vez.</p>
 <p>Este anexo desarrolla el plan por olas del documento principal y usa sus mismos identificadores de tarea y de decisión: <a href="https://leftyha.github.io/docs/colectivas-emision-masiva-neo/"><strong>Pólizas colectivas y emisión masiva individual en Neo</strong></a>.</p>
-<nav class="toc"><a href="#tablero">Tablero</a><a href="#fronteras">Fronteras</a><a href="#producto">Producto</a><a href="#backend">Backend</a><a href="#frontend">Frontend</a><a href="#contabilidad">Contabilidad y Cumplimiento</a><a href="#contratos">Contrato back–front</a><a href="#reglas">Reglas</a><a href="#cierre">Cierre</a></nav>
+<nav class="toc"><a href="#tablero">Tablero</a><a href="#fronteras">Fronteras</a><a href="#producto">Producto</a><a href="#backend">Backend</a><a href="#frontend">Frontend</a><a href="#contratos">Contrato back–front</a><a href="#reglas">Reglas</a><a href="#cierre">Cierre</a></nav>
 </div></header>
 
 <section class="band" id="tablero"><div class="wrap">
-<div class="bar"><div class="key"><span><i style="background:var(--z2)"></i>Producto</span><span><i style="background:var(--z1)"></i>Backend</span><span><i style="background:var(--z3)"></i>Frontend</span><span><i style="background:var(--z4)"></i>Contabilidad y Cumplimiento</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--route)"></i>Ruta crítica</span></div></div>
+<div class="bar"><div class="key"><span><i style="background:var(--z2)"></i>Producto</span><span><i style="background:var(--z1)"></i>Backend</span><span><i style="background:var(--z3)"></i>Frontend</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--route)"></i>Ruta crítica</span></div></div>
 <div class="board" id="board" style="grid-template-columns:150px repeat(5,minmax(0,1fr))"></div>
-<p class="note">Las olas son las cinco del documento principal. Dentro de una ola, Producto entrega primero, Backend y Frontend trabajan en paralelo contra el contrato fijado, y Contabilidad y Cumplimiento valida antes de cerrarla. Los bordes morados marcan la ruta crítica: si se retrasan, se retrasa todo.</p>
+<p class="note">Las olas son las cinco del documento principal. Dentro de una ola, Producto entrega primero, Backend y Frontend trabajan en paralelo contra el contrato fijado, y Producto la aprueba antes de cerrarla. Los bordes morados marcan la ruta crítica: si se retrasan, se retrasa todo.</p>
 </div></section>
 
 <section class="band sea" id="fronteras"><div class="wrap">
-<h2>Fronteras entre los cuatro roles</h2>
+<h2>Fronteras entre los tres roles</h2>
 <p><strong>Regla base:</strong> ninguna regla de negocio vive en dos sitios. Si Frontend necesita saber una fecha efectiva, una suma o un importe, se lo pide a Backend; si Backend necesita un valor de negocio, lo toma de una decisión de Producto.</p>
-<div class="grid2" id="roles"></div>
+<div class="cols3" id="roles"></div>
 </div></section>
 
 <section class="band" id="producto"><div class="wrap">
-<h2>Producto: decide y entrega antes de cada ola</h2>
-<p>Cada entrega desbloquea las tareas que se indican. Las decisiones abiertas no detienen el trabajo: Backend programa el valor por defecto como parámetro y Producto lo cambia cuando el área responsable decida.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Ola</th><th>Entrega</th><th>Desbloquea</th></tr></thead><tbody id="tprod"></tbody></table></div>
-<h3 style="margin-top:24px">Decisiones que Producto gestiona</h3>
-<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Decisión</th><th>Decide</th><th>Valor por defecto</th><th>Afecta a</th></tr></thead><tbody id="decs"></tbody></table></div>
+<h2>Producto: decide, entrega y aprueba cada ola</h2>
+<p>Cada entrega desbloquea las tareas que se indican. Las decisiones abiertas no detienen el trabajo: Backend programa el valor por defecto como parámetro y solo cambia la configuración cuando Producto decida.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Ola</th><th>Entrega</th><th>Desbloquea</th><th>Al cerrar la ola</th></tr></thead><tbody id="tprod"></tbody></table></div>
+<h3 style="margin-top:24px">Decisiones que toma Producto</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Decisión</th><th>Valor por defecto</th><th>Afecta a</th></tr></thead><tbody id="decs"></tbody></table></div>
 <p class="note">El detalle de cada decisión está en el <a href="https://leftyha.github.io/docs/colectivas-emision-masiva-neo/#decisiones">documento principal</a>.</p>
 </div></section>
 
@@ -134,20 +134,14 @@ header .eyebrow,.eyebrow{font-family:"Nunito","Segoe UI",system-ui,-apple-system
 <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Ola</th><th>Tarea</th><th>Pantalla</th><th>Depende de</th></tr></thead><tbody id="tfront"></tbody></table></div>
 </div></section>
 
-<section class="band sea" id="contabilidad"><div class="wrap">
-<h2>Contabilidad y Cumplimiento: valida antes de cerrar cada ola</h2>
-<p>No programa: define las cuentas y los asientos esperados, revisa los documentos contra la norma y firma la conciliación. Lo que valida se convierte en prueba automática de Backend.</p>
-<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Ola</th><th>Qué valida o entrega</th><th>Sobre</th></tr></thead><tbody id="tcont"></tbody></table></div>
-</div></section>
-
-<section class="band" id="contratos"><div class="wrap">
+<section class="band sea" id="contratos"><div class="wrap">
 <h2>Contrato back–front: se fija el primer día de cada ola</h2>
 <p>Medio día de trabajo conjunto. Se escriben las firmas (entradas, salidas, errores) y Backend deja una respuesta fija de ejemplo, para que Frontend no espere la implementación real.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Ola</th><th>Contrato</th><th>Lo implementa</th><th>Lo consume</th><th>Qué fija</th></tr></thead><tbody id="contracts"></tbody></table></div>
 <p class="note">En todos: el importe, la fecha efectiva y el permiso definitivos los calcula el servidor. Una operación repetida con la misma clave devuelve el resultado anterior; con la misma clave y contenido distinto, devuelve conflicto.</p>
 </div></section>
 
-<section class="band sea" id="reglas"><div class="wrap grid2">
+<section class="band" id="reglas"><div class="wrap grid2">
 <div>
 <h2>Cómo se trabaja cada día</h2>
 <ol>
@@ -172,14 +166,14 @@ header .eyebrow,.eyebrow{font-family:"Nunito","Segoe UI",system-ui,-apple-system
 </div>
 </div></section>
 
-<section class="band" id="cierre"><div class="wrap grid2">
+<section class="band sea" id="cierre"><div class="wrap grid2">
 <div>
 <h2>Cómo se sabe que cada ola terminó</h2>
 <ul id="waveend"></ul>
 </div>
 <div>
 <h2>Cierre conjunto: la prueba de aceptación</h2>
-<p>Al terminar la ola 5, los cuatro roles recorren de punta a punta los casos del documento principal:</p>
+<p>Al terminar la ola 5, los tres roles recorren de punta a punta los casos del documento principal:</p>
 <ol>
 <li>Una matriz con 100 titulares y un alta: 101 vigentes y un solo certificado nuevo.</li>
 <li>Una segunda matriz para la nueva población: padrones de 100 y 1, y 101 personas en el consolidado.</li>
@@ -188,23 +182,22 @@ header .eyebrow,.eyebrow{font-family:"Nunito","Segoe UI",system-ui,-apple-system
 <li>Una baja con recibo de Bs. 365 recalculado a Bs. 273, pagado en Bs. 0, 300 y 365.</li>
 <li>Dos sesiones aplican el mismo saldo: un único resultado financiero.</li>
 </ol>
-<p>Producto aprueba el recorrido, Contabilidad y Cumplimiento firma la conciliación. Los criterios completos están en la sección de <a href="https://leftyha.github.io/docs/colectivas-emision-masiva-neo/#aceptacion">aceptación del documento principal</a>.</p>
+<p>Producto aprueba el recorrido y la conciliación de cifras. Los criterios completos están en la sección de <a href="https://leftyha.github.io/docs/colectivas-emision-masiva-neo/#aceptacion">aceptación del documento principal</a>.</p>
 <p class="note">Módulos y pantallas contrastados con el repositorio al 11 de diciembre de 2026. El módulo <code>collectives/</code> y el de notas de crédito son nuevos.</p>
 </div>
 </div></section>
 
 <script>
 {
-const R={p:['Producto','var(--z2)'],b:['Backend','var(--z1)'],f:['Frontend','var(--z3)'],c:['Contabilidad y Cumplimiento','var(--z4)']};
+const R={p:['Producto','var(--z2)'],b:['Backend','var(--z1)'],f:['Frontend','var(--z3)']};
 const WN=['Cimientos','Masiva individual','Colectiva','Liquidaciones y créditos','Atención y reportes'];
 const tag=(t,k)=>'<span class="tag" style="--c:'+R[k][1]+'">'+t+'</span>';
 const kind=id=>/^P\d/.test(id)?'p':/^F\d/.test(id)?'f':/^V\d/.test(id)?'c':/^D\d/.test(id)?'p':'b';
 const deps=s=>s==='—'?'—':s.split(', ').map(d=>tag(d,kind(d))).join(' ');
 const roles=[
-['p','Decide qué se vende y bajo qué reglas',['Expediente de cada producto: filiales, grupos, sumas, canal y reglas de ingreso y egreso','Textos y plantillas: certificado, contrato simplificado, consentimiento y archivos de carga','Gestiona las nueve decisiones abiertas con cada área','Aprueba cada ola con los casos de aceptación'],'No define cómo se modela ni dónde vive cada regla.'],
+['p','Dueño del producto: toma las decisiones de negocio',['Expediente de cada producto: filiales, grupos, sumas, canal y reglas de ingreso y egreso','Textos y plantillas: certificado, contrato simplificado, consentimiento y archivos de carga','Toma las nueve decisiones abiertas','Valida los documentos contra la norma y las cifras contra los casos de aceptación','Aprueba cada ola antes de cerrarla'],'No define cómo se modela ni dónde vive cada regla.'],
 ['b','Única fuente de verdad de contratos, fechas e importes',['Modelos, migraciones y servicios','Fecha efectiva, plan, sumas, prorrata y saldos','Idempotencia, bloqueos y eventos contables','Generación de documentos y numeración','Pruebas unitarias y con PostgreSQL de todo lo anterior'],'No asume valores de negocio sin una decisión de Producto.'],
-['f','Captura datos y muestra resultados',['Formularios, vistas previas y bandejas','Estados por fila, causas y próximas acciones','Validación de forma: requeridos y formatos','Pruebas puras de la lógica de presentación'],'No calcula primas, fechas efectivas ni saldos, y no decide permisos.'],
-['c','Valida libros y norma',['Cuentas y asientos esperados de cada evento','Revisión de documentos contra las providencias de SUDEASEG','Conciliación de padrón, recibos y contabilidad','Firma el cierre financiero de cada ola'],'No programa ni cambia reglas de producto.']
+['f','Captura datos y muestra resultados',['Formularios, vistas previas y bandejas','Estados por fila, causas y próximas acciones','Validación de forma: requeridos y formatos','Pruebas puras de la lógica de presentación'],'No calcula primas, fechas efectivas ni saldos, y no decide permisos.']
 ];
 document.getElementById('roles').innerHTML=roles.map(r=>'<div class="panel" style="border-top:5px solid '+R[r[0]][1]+'"><h3>'+R[r[0]][0]+'</h3><p>'+r[1]+'</p><ul>'+r[2].map(x=>'<li>'+x+'</li>').join('')+'</ul><p style="font-size:14px;color:var(--mute)">'+r[3]+'</p></div>').join('');
 // id, short, what, ola, deps, place, critical
@@ -215,6 +208,7 @@ const PR=[
 ['P4','Reglas de créditos','Cuándo procede compensar, devolver o reservar un saldo, quién autoriza y qué ve el tomador.',4,'L4, F12, F14'],
 ['P5','Atención al tomador','Motivos de aviso pendiente, plazos por producto y contenido del reporte al tomador.',5,'A1, A2, F16, F18']
 ];
+const AP=['la renovación con su recibo contable','el lote de 100 solicitudes y su contrato simplificado','el certificado y el cambio de grupo por fecha','la liquidación de una baja y la aplicación de un crédito','los avisos pendientes y el reporte al tomador'];
 const BK=[
 ['C1','Renovación completa','La renovación genera las cuotas del nuevo período y lleva su recibo a contabilidad.',1,'—','policies/service.py, payments/',0],
 ['C2','Cobertura por período','El siniestro se valida contra la vigencia que contenía la fecha de ocurrencia.',1,'—','claims/',0],
@@ -261,20 +255,11 @@ const FR=[
 ['F18','Reporte al tomador','Avisados, en evaluación, pagados y cerrados, con fecha de corte.',5,'A2, P5','reports/',0],
 ['F19','Vistas por ámbito','Cada usuario ve solo los tomadores y canales autorizados.',5,'A3','transversal',0]
 ];
-const CC=[
-['V1','Recibo de renovación','Cuentas y asiento esperado del recibo de cada nuevo período; apertura por modalidad individual o colectiva.',1,'C1, C4'],
-['V2','Masivo conforme a la norma','Contrato simplificado y consentimiento frente a la Providencia SAA-01-0517-2024; ramo contable propio y contenido de las estadísticas.',2,'M1, M4, M5'],
-['V3','Certificado conforme a la norma','Contenido mínimo del certificado y reglas de ingreso y egreso frente a la Providencia SAA-01-0506-2024.',3,'K3, K4'],
-['V4','Asientos de créditos','Asientos de nota de crédito, aplicación, devolución y reverso; formato fiscal de la nota de crédito.',4,'L2, L3, L4'],
-['V5','Conciliación de una baja','La liquidación cuadra con recibo y contabilidad a la precisión de la moneda, en sus tres estados de pago.',4,'L1'],
-['V6','Plazos y conciliación final','Plazos legales visibles en cada aviso; conciliación de padrón, recibos y contabilidad.',5,'A1, A2']
-];
 const row=(t,cols)=>'<tr><td class="id">'+t[0]+'</td><td>'+t[3]+'</td><td><strong>'+t[1]+'.</strong> '+t[2]+'</td>'+cols+'</tr>';
-document.getElementById('tprod').innerHTML=PR.map(t=>row(t,'<td>'+deps(t[4])+'</td>')).join('');
+document.getElementById('tprod').innerHTML=PR.map(t=>row(t,'<td>'+deps(t[4])+'</td><td>Aprueba '+AP[t[3]-1]+'</td>')).join('');
 document.getElementById('tback').innerHTML=BK.map(t=>row(t,'<td><code>'+t[5]+'</code></td><td>'+deps(t[4])+'</td>')).join('');
 document.getElementById('tfront').innerHTML=FR.map(t=>row(t,'<td><code>'+t[5]+'</code></td><td>'+deps(t[4])+'</td>')).join('');
-document.getElementById('tcont').innerHTML=CC.map(t=>row(t,'<td>'+deps(t[4])+'</td>')).join('');
-const rowsB=[['p',PR,'Decide y entrega'],['b',BK,'Reglas, datos y eventos'],['f',FR,'Pantallas y vistas previas'],['c',CC,'Valida libros y norma']];
+const rowsB=[['p',PR,'Decide, entrega y aprueba'],['b',BK,'Reglas, datos y eventos'],['f',FR,'Pantallas y vistas previas']];
 let h='<div class="hd">Rol</div>'+WN.map((w,i)=>'<div class="hd">Ola '+(i+1)+' · '+w+'</div>').join('');
 for(const [k,list,sub] of rowsB){
   h+='<div class="who">'+R[k][0]+'<small>'+sub+'</small></div>';
@@ -290,12 +275,12 @@ const decs=[
 ['D3','Plazo para notificar movimientos y efecto de la notificación tardía','Suscripción','30 días continuos; después, efecto desde la notificación','K3, F8'],
 ['D4','Número de póliza en la renovación','Aseguradora','Se conserva y se identifica el período','K5'],
 ['D5','Medio de entrega del certificado y su constancia','Operaciones y Cumplimiento','Enlace de entrega al tomador y constancia por titular','K4, F9'],
-['D6','Comisión del intermediario en las devoluciones','Contabilidad','Devolución neta de comisión cuando el tomador termina el contrato','L4, V4'],
+['D6','Comisión del intermediario en las devoluciones','Contabilidad','Devolución neta de comisión cuando el tomador termina el contrato','L4'],
 ['D7','Moneda de notas de crédito y saldos','Contabilidad y Tesorería','La moneda del contrato; sin aplicación entre monedas','L2, L4'],
-['D8','Canales de venta del masivo','Gerencia y Cumplimiento','Venta directa e intermediarios','M5, V2'],
+['D8','Canales de venta del masivo','Gerencia y Cumplimiento','Venta directa e intermediarios','M5'],
 ['D9','Meta de tiempo desde el pago hasta el documento','Operaciones y aseguradora','Se fija con la primera medición, al cerrar la ola 2','M3, F4']
 ];
-document.getElementById('decs').innerHTML=decs.map(d=>'<tr><td class="id">'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[2]+'</td><td>'+d[3]+'</td><td>'+deps(d[4])+'</td></tr>').join('');
+document.getElementById('decs').innerHTML=decs.map(d=>'<tr><td class="id">'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[3]+'</td><td>'+deps(d[4])+'</td></tr>').join('');
 const contracts=[
 [1,'Renovación con su período','C1','F1','Cuotas, recibo y número de período de cada renovación en el detalle de la póliza.'],
 [2,'Lote y sus filas','M2, M3','F3, F4','Tipo de operación, clave estable por fila y estados: pendiente, en corrección, pago por conciliar, emitida y entrega pendiente, con causa, responsable y próxima acción.'],
